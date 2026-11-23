@@ -16,8 +16,11 @@ import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Prism.GoBildaPrismDriver;
@@ -55,12 +58,14 @@ public class MainTeleOp extends OpMode {
   DcMotorEx pollenShooter;
   DcMotorEx nectarShooter;
 
+  PIDFCoefficients pollenPID;
+  PIDFCoefficients nectarPID;
+
   // Camera
   Limelight3A camq;
 
   // Dashboard
   FtcDashboard dash = FtcDashboard.getInstance();
-  TelemetryPacket packet = new TelemetryPacket();
 
   // Roadrunner Actions list queue
   List<Action> runningActions = new ArrayList<>();
@@ -76,6 +81,11 @@ public class MainTeleOp extends OpMode {
     intake = hardwareMap.get(DcMotorEx.class, "intake");
     pollenShooter = hardwareMap.get(DcMotorEx.class, "pollenFlywheel");
     nectarShooter = hardwareMap.get(DcMotorEx.class, "nectarFlywheel");
+
+    nectarShooter.setDirection(DcMotorSimple.Direction.REVERSE);
+    
+    pollenPID = pollenShooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
+    nectarPID = nectarShooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
 
     // Camera
     //Limelight3A camq = hardwareMap.get(Limelight3A.class, "limelight");
@@ -157,27 +167,42 @@ public class MainTeleOp extends OpMode {
   /*===================================WHILE OPMODE IS RUNNING==================================*/
   @Override
   public void loop() {
-
     // --- INPUT ---
-/* Input is where we bulk read all of our sensors and gamepads
- * DO NOT put any hardware writes or calculations here, for my sanity, and the robot's cycle time
- */
+    /* Input is where we bulk read all of our sensors and gamepads
+     * DO NOT put any hardware writes or calculations here, for my sanity, and the robot's cycle time
+     */
     for (LynxModule module : allHubs) {
       module.clearBulkCache();
     }
 
+    pollenPID = new PIDFCoefficients(DriveConstants.pollen_kP, DriveConstants.pollen_kI, DriveConstants.pollen_kD, DriveConstants.pollen_kF);
+    nectarPID = new PIDFCoefficients(DriveConstants.nectar_kP, DriveConstants.nectar_kI, DriveConstants.nectar_kD, DriveConstants.nectar_kF);
+
+
+    PIDFCoefficients pollenCoff = pollenShooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
+    PIDFCoefficients nectarCoff = nectarShooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
+    
+    if (!pollenPID.equals(pollenCoff)) {
+      pollenShooter.setVelocityPIDFCoefficients(pollenPID.p, pollenPID.i, pollenPID.d, pollenPID.f);
+    }
+
+    if (!nectarPID.equals(nectarCoff)) {
+      nectarShooter.setVelocityPIDFCoefficients(nectarPID.p, nectarPID.i, nectarPID.d, nectarPID.f);
+    }
+
+    // NOTE: Best launcher velocity is ~3700 RPM
     pollenShooterVelocity =
             Math.max(
                     Math.min(
-                        pollenShooterVelocity + ((gamepad1.dpadUpWasPressed())? 200 : 0) - ((gamepad1.dpadDownWasPressed())? 200 : 0),
+                        pollenShooterVelocity + ((gamepad1.dpadUpWasPressed())? 50 : 0) - ((gamepad1.dpadDownWasPressed())? 50 : 0),
                         2800.0),
                     0.0);
 
-
+    // NOTE: Best launcher velocity is ~3500-3600 RPM
     nectarShooterVelocity =
             Math.max(
                 Math.min(
-                    nectarShooterVelocity + ((gamepad1.dpadRightWasPressed())? 200 : 0) - ((gamepad1.dpadLeftWasPressed())? 200 : 0),
+                    nectarShooterVelocity + ((gamepad1.dpadRightWasPressed())? 50 : 0) - ((gamepad1.dpadLeftWasPressed())? 50 : 0),
                     2800.0),
                 0.0);
 
@@ -193,9 +218,9 @@ public class MainTeleOp extends OpMode {
 
 
     // --- CALCULATIONS ---
-  /* Calculations is where we do all the math and logic.
-   * ONLY USE VARIABLES AND LOGIC HERE
-   */
+    /* Calculations is where we do all the math and logic.
+     * ONLY USE VARIABLES AND LOGIC HERE
+     */
 
 
     DrivePowers powers = ManualDrive.fieldCentric(
@@ -207,8 +232,8 @@ public class MainTeleOp extends OpMode {
 
     // --- OUTPUT ---
     /* Output is where we set all the motor powers and write to telemetry
-   * DO NOT get any input here, only use the variables from calculations.
-   */
+     * DO NOT get any input here, only use the variables from calculations.
+     */
 
     ManualDrive.driveOrHold(follower, powers);
 
@@ -225,20 +250,34 @@ public class MainTeleOp extends OpMode {
     String algorithmLog = follower.debug().algorithm().toString();
     String localizerLog = follower.debug().localizer().toString();
     String followStateLog = follower.debug().followState().toString();
-    /*
+    /* // Pedro Log
     telemetry.addLine("DriveTrain\n"+drivetrainLog+"\n");
     telemetry.addLine("Algorithm\n"+algorithmLog+"\n");
     telemetry.addLine("Localizer\n"+localizerLog+"\n");
     telemetry.addLine("Follow State\n"+followStateLog+"\n");
      */
+    
     telemetry.addLine("Flywheel Speeds:");
-    telemetry.addData("  Pollen RPM", pollenShooterVelocity*(60/28));
+    telemetry.addData("  Pollen set RPM", pollenShooterVelocity*(60/28));
+    telemetry.addData("  Pollen current RPM", pollenShooter.getVelocity()*(60/28));
+    telemetry.addLine("  Pollen PID: P:"+pollenCoff.p+" I:"+pollenCoff.i+" D:"+pollenCoff.d+" F:"+pollenCoff.f);
     telemetry.addData("  Nectar RPM", nectarShooterVelocity*(60/28));
+    telemetry.addData("  Nectar current RPM", nectarShooter.getVelocity()*(60/28));
+    telemetry.addLine("  Nectar PID: P:"+nectarCoff.p+" I:"+nectarCoff.i+" D:"+nectarCoff.d+" F:"+nectarCoff.f);
     telemetry.addLine("Position:");
     telemetry.addData("  X", LevisFunctions.round(follower.localizer.pose().x(), 3));
     telemetry.addData("  Y", LevisFunctions.round(follower.localizer.pose().y(), 3));
     telemetry.addData("  Heading", LevisFunctions.round(follower.localizer.pose().heading(), 3));
     telemetry.update();
+
+    packet.put("Pollen set RPM", pollenShooterVelocity*(60/28));
+    packet.put("Nectar set RPM", nectarShooterVelocity*(60/28));
+    packet.put("Pollen current RPM", pollenShooter.getVelocity()*(60/28));
+    packet.put("Nectar current RPM", nectarShooter.getVelocity()*(60/28));
+    packet.put("Pollen PIDF", pollenShooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER));
+    packet.put("Nectar PIDF", nectarShooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER));
+
+    dash.sendTelemetryPacket(packet);
   }
 
 
