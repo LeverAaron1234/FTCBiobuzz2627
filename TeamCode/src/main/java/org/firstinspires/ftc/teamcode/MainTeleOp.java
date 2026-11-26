@@ -1,17 +1,14 @@
 package org.firstinspires.ftc.teamcode;
 
-import static com.pedropathing.ivy.groups.Groups.*;
-
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
-import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
-import com.pedropathing.ivy.commands.Commands;
 import com.pedropathing.math.Pose;
+import com.qualcomm.hardware.dfrobot.HuskyLens;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -23,10 +20,7 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.Prism.GoBildaPrismDriver;
-import org.firstinspires.ftc.teamcode.Prism.PrismAnimations;
-import org.firstinspires.ftc.teamcode.appendages.Shooter;
-import org.firstinspires.ftc.teamcode.codersToolbox.LevisFunctions;
+import org.firstinspires.ftc.teamcode.codersToolbox.CodersToolbox;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 import java.util.ArrayList;
@@ -38,6 +32,11 @@ public class MainTeleOp extends OpMode {
   private final ElapsedTime runtime = new ElapsedTime();
 
   private List<LynxModule> allHubs;
+
+  private HuskyLens intakeCam;
+
+  private ArrayList<Double> nectarRPMdata;
+  private ArrayList<Double> pollenRPMdata;
 
   private Follower follower;
 
@@ -73,7 +72,8 @@ public class MainTeleOp extends OpMode {
   @Override
   public void init() {
     /*=======================================INITIALIZATION=======================================*/
-
+    pollenRPMdata = new ArrayList<Double>();
+    nectarRPMdata = new ArrayList<Double>();
     // Drive
     //MecanumDrive drive = new MecanumDrive(hardwareMap, beginPose);
 
@@ -256,28 +256,31 @@ public class MainTeleOp extends OpMode {
     telemetry.addLine("Localizer\n"+localizerLog+"\n");
     telemetry.addLine("Follow State\n"+followStateLog+"\n");
      */
-    
-    telemetry.addLine("Flywheel Speeds:");
-    telemetry.addData("  Pollen set RPM", pollenShooterVelocity*(60/28));
-    telemetry.addData("  Pollen current RPM", pollenShooter.getVelocity()*(60/28));
-    telemetry.addLine("  Pollen PID: P:"+pollenCoff.p+" I:"+pollenCoff.i+" D:"+pollenCoff.d+" F:"+pollenCoff.f);
-    telemetry.addData("  Nectar RPM", nectarShooterVelocity*(60/28));
-    telemetry.addData("  Nectar current RPM", nectarShooter.getVelocity()*(60/28));
-    telemetry.addLine("  Nectar PID: P:"+nectarCoff.p+" I:"+nectarCoff.i+" D:"+nectarCoff.d+" F:"+nectarCoff.f);
-    telemetry.addLine("Position:");
-    telemetry.addData("  X", LevisFunctions.round(follower.localizer.pose().x(), 3));
-    telemetry.addData("  Y", LevisFunctions.round(follower.localizer.pose().y(), 3));
-    telemetry.addData("  Heading", LevisFunctions.round(follower.localizer.pose().heading(), 3));
-    telemetry.update();
-
     packet.put("Pollen set RPM", pollenShooterVelocity*(60/28));
     packet.put("Nectar set RPM", nectarShooterVelocity*(60/28));
-    packet.put("Pollen current RPM", pollenShooter.getVelocity()*(60/28));
-    packet.put("Nectar current RPM", nectarShooter.getVelocity()*(60/28));
+    packet.put("Pollen current RPM", CodersToolbox.filterData(pollenRPMdata,pollenShooter.getVelocity()*(60/28)));
+    packet.put("Nectar current RPM", CodersToolbox.filterData(nectarRPMdata,nectarShooter.getVelocity()*(60/28)));
     packet.put("Pollen PIDF", pollenShooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER));
     packet.put("Nectar PIDF", nectarShooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER));
 
+    telemetry.addLine("Flywheel Speeds:");
+    telemetry.addData("  Pollen set RPM", pollenShooterVelocity*(60/28));
+    telemetry.addData("  Pollen current RPM", pollenRPMdata.get(pollenRPMdata.size()-1));
+    telemetry.addLine("  Pollen PID: P:"+pollenCoff.p+" I:"+pollenCoff.i+" D:"+pollenCoff.d+" F:"+pollenCoff.f);
+    telemetry.addData("  Nectar RPM", nectarShooterVelocity*(60/28));
+    telemetry.addData("  Nectar current RPM", nectarRPMdata.get(nectarRPMdata.size()-1));
+    telemetry.addLine("  Nectar PID: P:"+nectarCoff.p+" I:"+nectarCoff.i+" D:"+nectarCoff.d+" F:"+nectarCoff.f);
+    telemetry.addLine("Position:");
+    telemetry.addData("  X", CodersToolbox.round(follower.localizer.pose().x(), 3));
+    telemetry.addData("  Y", CodersToolbox.round(follower.localizer.pose().y(), 3));
+    telemetry.addData("  Heading", CodersToolbox.round(follower.localizer.pose().heading(), 3));
+    telemetry.update();
+
+
     dash.sendTelemetryPacket(packet);
+
+    if (pollenRPMdata.size() > 10) {pollenRPMdata.remove(0);}
+    if (nectarRPMdata.size() > 10) {nectarRPMdata.remove(0);}
   }
 
 
