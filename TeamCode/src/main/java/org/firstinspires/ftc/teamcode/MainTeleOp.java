@@ -89,6 +89,10 @@ public class MainTeleOp extends OpMode {
 
     // Camera
     //Limelight3A camq = hardwareMap.get(Limelight3A.class, "limelight");
+    intakeCam = hardwareMap.get(HuskyLens.class, "huskyLens");
+    if (!intakeCam.knock()) {
+      telemetry.addLine("Intake camera (huskyLens) not responding");
+    }
 
     // --- Variables ---
 
@@ -143,7 +147,6 @@ public class MainTeleOp extends OpMode {
         test,
         instantTest
     ));*/
-
 
     telemetry.update();
   }
