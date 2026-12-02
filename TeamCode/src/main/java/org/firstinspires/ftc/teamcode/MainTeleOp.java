@@ -13,6 +13,7 @@ import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -57,6 +58,8 @@ public class MainTeleOp extends OpMode {
   DcMotorEx pollenShooter;
   DcMotorEx nectarShooter;
 
+  CRServo sorter;
+
   PIDFCoefficients pollenPID;
   PIDFCoefficients nectarPID;
 
@@ -81,6 +84,10 @@ public class MainTeleOp extends OpMode {
     intake = hardwareMap.get(DcMotorEx.class, "intake");
     pollenShooter = hardwareMap.get(DcMotorEx.class, "pollenFlywheel");
     nectarShooter = hardwareMap.get(DcMotorEx.class, "nectarFlywheel");
+
+    sorter = hardwareMap.get(CRServo.class, "spin");
+    intake.setDirection(DcMotorSimple.Direction.REVERSE);
+
 
     nectarShooter.setDirection(DcMotorSimple.Direction.REVERSE);
     
@@ -192,6 +199,10 @@ public class MainTeleOp extends OpMode {
     if (!nectarPID.equals(nectarCoff)) {
       nectarShooter.setVelocityPIDFCoefficients(nectarPID.p, nectarPID.i, nectarPID.d, nectarPID.f);
     }
+
+    intake.setPower((gamepad1.right_trigger >= 0.2)? gamepad1.right_trigger : 0);
+    sorter.setPower((gamepad1.right_trigger >= 0.2)? gamepad1.right_trigger : 0);
+
 
     // NOTE: Best launcher velocity is ~3700 RPM
     pollenShooterVelocity =

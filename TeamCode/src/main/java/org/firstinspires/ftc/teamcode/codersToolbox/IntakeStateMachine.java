@@ -87,7 +87,7 @@ public class IntakeStateMachine {
                 }
                 if (blocks.length > 0) {
                     // blocks is sorted by y pos (smaller y = smaller index)
-
+                    
                 }
 
                 break;
