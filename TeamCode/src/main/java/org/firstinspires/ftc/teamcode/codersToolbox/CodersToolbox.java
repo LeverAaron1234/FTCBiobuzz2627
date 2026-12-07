@@ -2,9 +2,13 @@ package org.firstinspires.ftc.teamcode.codersToolbox;
 
 import androidx.annotation.NonNull;
 
+import com.qualcomm.robotcore.util.ElapsedTime;
+
 import java.util.ArrayList;
 
 public class CodersToolbox {
+    public static double currentPoint = 0.0;
+
     /**
      * Round a value to a set number of places
      * @param val The value to round
@@ -31,23 +35,11 @@ public class CodersToolbox {
     /**
      * Gets the last few pieces of data, and averages them, and then adds the new piece of data to
      * the ArrayList.
-     * @param prevData A list of the previous data points.
      * @param newData The new data point, which gets added to prevData.
      * @return The average of newData and the last two values of prevData.
      */
-    public static double filterData(@NonNull ArrayList<Double> prevData, double newData) {
-        if (prevData.isEmpty()) {
-            prevData.add(newData);
-            return newData;
-        } else if (prevData.size() == 1) {
-            prevData.add(newData);
-            return (prevData.get(0) + newData) / 2.0;
-        }
-        double last = prevData.get(prevData.size()-1);
-        double secondLast = prevData.get(prevData.size()-2);
-
-        double average = (newData + last + secondLast) / 3.0;
-        prevData.add(newData);
-        return average;
+    public static double filterData(double time, double newData) {
+        currentPoint = currentPoint + ((1- Math.exp(-10.0 * time)) * (newData-currentPoint));
+        return currentPoint;
     }
 }

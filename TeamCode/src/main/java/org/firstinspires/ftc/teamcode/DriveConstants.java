@@ -6,10 +6,10 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 @Config
 public class DriveConstants {
 
-  public static double pollen_kP = 20;
-  public static double pollen_kI = 1;
-  public static double pollen_kD = 30;
-  public static double pollen_kF = 85;
+  public static double pollen_kP = 30;
+  public static double pollen_kI = 3;
+  public static double pollen_kD = 4;
+  public static double pollen_kF = 0;
 
   public static PIDFCoefficients getPollenPIDF() {return new PIDFCoefficients(pollen_kP, pollen_kI, pollen_kD, pollen_kF);}
 

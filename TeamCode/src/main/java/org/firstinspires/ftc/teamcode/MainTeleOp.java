@@ -31,6 +31,7 @@ import java.util.List;
 public class MainTeleOp extends OpMode {
 
   private final ElapsedTime runtime = new ElapsedTime();
+  private ElapsedTime deltaTime = new ElapsedTime();
 
   private List<LynxModule> allHubs;
 
@@ -47,8 +48,10 @@ public class MainTeleOp extends OpMode {
   double strafe;
   double turn;
 
+
   // Other variables
 
+  double stepSize = 64;
   double pollenShooterVelocity;
   double nectarShooterVelocity;
   double intakePwr;
@@ -185,6 +188,8 @@ public class MainTeleOp extends OpMode {
       module.clearBulkCache();
     }
 
+    deltaTime.reset();
+
     pollenPID = new PIDFCoefficients(DriveConstants.pollen_kP, DriveConstants.pollen_kI, DriveConstants.pollen_kD, DriveConstants.pollen_kF);
     nectarPID = new PIDFCoefficients(DriveConstants.nectar_kP, DriveConstants.nectar_kI, DriveConstants.nectar_kD, DriveConstants.nectar_kF);
 
@@ -200,26 +205,43 @@ public class MainTeleOp extends OpMode {
       nectarShooter.setVelocityPIDFCoefficients(nectarPID.p, nectarPID.i, nectarPID.d, nectarPID.f);
     }
 
-    intake.setPower((gamepad1.right_trigger >= 0.2)? gamepad1.right_trigger : 0);
-    sorter.setPower((gamepad1.right_trigger >= 0.2)? gamepad1.right_trigger : 0);
+    if (gamepad1.right_trigger >= 0.2) {
+      intake.setPower(gamepad1.right_trigger);
+      sorter.setPower(1.0);
+    } else if (gamepad1.left_bumper) {
+      intake.setPower(-1.0);
+      sorter.setPower(-1.0);
+    } else if (gamepad1.right_bumper) {
+      intake.setPower(1.0);
+      sorter.setPower(-1.0);
+    } else {
+      if (intake.getPower() != 0.0 || sorter.getPower() != 0.0) {
+        intake.setPower(0.0);
+        sorter.setPower(0.0);
+      }
+    }
 
 
     // NOTE: Best launcher velocity is ~3700 RPM
     pollenShooterVelocity =
             Math.max(
                     Math.min(
-                        pollenShooterVelocity + ((gamepad1.dpadUpWasPressed())? 50 : 0) - ((gamepad1.dpadDownWasPressed())? 50 : 0),
+                        pollenShooterVelocity + ((gamepad1.dpadUpWasPressed())? stepSize : 0) - ((gamepad1.dpadDownWasPressed())? stepSize : 0),
                         2800.0),
                     0.0);
-
+    if (gamepad1.dpadRightWasPressed()) {
+      stepSize *= 2;
+    } else if (gamepad1.dpadLeftWasPressed()) {
+      stepSize /= 2;
+    }
     // NOTE: Best launcher velocity is ~3500-3600 RPM
-    nectarShooterVelocity =
+    /*nectarShooterVelocity =
             Math.max(
                 Math.min(
                     nectarShooterVelocity + ((gamepad1.dpadRightWasPressed())? 50 : 0) - ((gamepad1.dpadLeftWasPressed())? 50 : 0),
                     2800.0),
                 0.0);
-
+*/
     intakePwr = gamepad1.right_trigger - gamepad1.left_trigger;
 
     TelemetryPacket packet = new TelemetryPacket();
@@ -253,7 +275,7 @@ public class MainTeleOp extends OpMode {
 
     pollenShooter.setVelocity(pollenShooterVelocity);
     nectarShooter.setVelocity(nectarShooterVelocity);
-    intake.setVelocity(2800 * intakePwr);
+//    intake.setVelocity(2800 * intakePwr);
 
 
     // Debug stuff (please ignore)
@@ -270,19 +292,26 @@ public class MainTeleOp extends OpMode {
     telemetry.addLine("Localizer\n"+localizerLog+"\n");
     telemetry.addLine("Follow State\n"+followStateLog+"\n");
      */
-    packet.put("Pollen set RPM", pollenShooterVelocity*(60/28));
-    packet.put("Nectar set RPM", nectarShooterVelocity*(60/28));
-    packet.put("Pollen current RPM", CodersToolbox.filterData(pollenRPMdata,pollenShooter.getVelocity()*(60/28)));
-    packet.put("Nectar current RPM", CodersToolbox.filterData(nectarRPMdata,nectarShooter.getVelocity()*(60/28)));
+    if (pollenRPMdata.isEmpty()) {pollenRPMdata.add(0.0);}
+    if (nectarRPMdata.isEmpty()) {nectarRPMdata.add(0.0);}
+    packet.put("Pollen set RPM", pollenShooterVelocity*(60.0/28));
+    packet.put("Nectar set RPM", nectarShooterVelocity*(60.0/28));
+    packet.put("Pollen filtered RPM", CodersToolbox.filterData(deltaTime.time(),pollenShooter.getVelocity()*(60.0/28)));
+    packet.put("Pollen current RPM", pollenShooter.getVelocity()*(60.0/28));
+    packet.put("Nectar current RPM", nectarShooter.getVelocity()*(60.0/28));
     packet.put("Pollen PIDF", pollenShooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER));
     packet.put("Nectar PIDF", nectarShooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER));
+    packet.put("Step size", stepSize);
+    packet.put("Step size RPM", stepSize * (60.0/28));
 
     telemetry.addLine("Flywheel Speeds:");
-    telemetry.addData("  Pollen set RPM", pollenShooterVelocity*(60/28));
-    telemetry.addData("  Pollen current RPM", pollenRPMdata.get(pollenRPMdata.size()-1));
+    telemetry.addData("  Step size", stepSize);
+    telemetry.addData("  Step size RPM", stepSize * (60.0/28));
+    telemetry.addData("  Pollen set RPM", pollenShooterVelocity*(60.0/28));
+    telemetry.addData("  Pollen current RPM", pollenShooter.getVelocity()*(60.0/28));
     telemetry.addLine("  Pollen PID: P:"+pollenCoff.p+" I:"+pollenCoff.i+" D:"+pollenCoff.d+" F:"+pollenCoff.f);
-    telemetry.addData("  Nectar RPM", nectarShooterVelocity*(60/28));
-    telemetry.addData("  Nectar current RPM", nectarRPMdata.get(nectarRPMdata.size()-1));
+    telemetry.addData("  Nectar RPM", nectarShooterVelocity*(60.0/28));
+    telemetry.addData("  Nectar current RPM", nectarShooter.getVelocity()*(60.0/28));
     telemetry.addLine("  Nectar PID: P:"+nectarCoff.p+" I:"+nectarCoff.i+" D:"+nectarCoff.d+" F:"+nectarCoff.f);
     telemetry.addLine("Position:");
     telemetry.addData("  X", CodersToolbox.round(follower.localizer.pose().x(), 3));
