@@ -4,24 +4,81 @@ package org.firstinspires.ftc.teamcode;
 import static com.pedropathing.api.Paths.*;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+import static com.pedropathing.ivy.commands.Commands.*;
+import static com.pedropathing.ivy.pedro.PedroCommands.hold;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.paths.Path;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.interpolator.Interpolator;
+import com.qualcomm.hardware.dfrobot.HuskyLens;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.robot.Robot;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 import java.util.ArrayList;
+import java.util.List;
 
 
 @Autonomous(preselectTeleOp = "MainTeleOp")
 public final class MainAuto extends OpMode {
+
+    private final ElapsedTime runtime = new ElapsedTime();
+    private ElapsedTime fireTime = new ElapsedTime();
+
+    private List<LynxModule> allHubs;
+
+    private HuskyLens intakeCam;
+
+    private ArrayList<Double> nectarRPMdata;
+    private ArrayList<Double> pollenRPMdata;
+
+    // Pedro
+    private Follower follower;
+
+    // Driving variables
+    double driveVar;
+    double strafe;
+    double turn;
+
+
+    // Other variables
+
+    double stepSize = 64;
+    double pollenShooterVelocity;
+    double nectarShooterVelocity;
+    double intakePwr;
+
+    // --- Motors / Servos / Sensors ---
+    DcMotorEx intake;
+    DcMotorEx pollenShooter;
+    DcMotorEx nectarShooter;
+
+    CRServo sorter;
+
+    PIDFCoefficients pollenPID;
+    PIDFCoefficients nectarPID;
+
+    // Camera
+    Limelight3A camq;
+
+    // Dashboard
+    FtcDashboard dash = FtcDashboard.getInstance();
 
 
     /// Autos enum for selecting auto.
@@ -33,23 +90,23 @@ public final class MainAuto extends OpMode {
 
         private final String desc;
         private Pose start;
-        private Path path;
+        private Command cmd;
 
         private Autos(String description) {this.desc = description;}
         public void setStart(Pose pose) {start = pose;}
         public Pose getStart() {return start;}
-        public void setPath(Path p) {path = p;}
-        public Path getPath() {return path;}
-    }
+        public void setCommand(Command p) {cmd = p;}
+        public Command getCommand() {return cmd;}
 
+    }
 
     Autos chosenAuto = null;
 
     public enum ConfigState {
         SelectAuto,
         ReadyToRun
-    }
 
+    }
     ConfigState configState = ConfigState.SelectAuto;
 
     public int cursorPos = 0;
@@ -58,35 +115,81 @@ public final class MainAuto extends OpMode {
 
 
 
-    private Follower follower;
 
 
     /// GardenSide Auto Method
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose gardenSideStart = poseFactory.of(56, 10, 90);
-    private final Pose gardenSideWait = poseFactory.of(56, 10.1, 90);
+    private final Pose gardenSideStart = poseFactory.of(56, 10, 270);
+    private final Pose gardenSideJump = poseFactory.of(56,12,270);
     private final Pose gardenSideGardenPickupIn = poseFactory.of(10, 10, 180);
     private final Pose gardenSideGardenPickupInControl1 = poseFactory.of(55.5899, 23.6629, 0);
     private final Pose gardenSideGardenPickupInControl2 = poseFactory.of(48.9584, 8.6629, 0);
-    private final Pose gardenSideGardenPickupInSegment1Start = poseFactory.of(10, 10, 90);
+    private final Pose gardenSideGardenPickupInSegment1Start = poseFactory.of(10, 10, 270);
     private final Pose gardenSideGardenPickupInSegment1End = poseFactory.of(10, 10, 180);
     private final Pose gardenSideGardenPickupInSegment2Heading = poseFactory.of(10, 10, 180);
-    private final Pose gardenSideGardenPickupout = poseFactory.of(55.9213, 10.6022, 90);
+    private final Pose gardenSideGardenPickupout = poseFactory.of(55.9213, 10.6022, 270);
     private final Pose gardenSideGardenPickupoutControl1 = poseFactory.of(24.3253, 17.7272, 0);
     private final Pose gardenSideGardenPickupoutControl2 = poseFactory.of(49.5483, 15.2753, 0);
     private final Pose gardenSideGardenPickupoutSegment1Start = poseFactory.of(55.9213, 10.6022, 180);
-    private final Pose gardenSideGardenPickupoutSegment1End = poseFactory.of(55.9213, 10.6022, 90);
-    private final Pose gardenSideFlowerPickupin = poseFactory.of(13.9067, 47.1798, 180);
-    private final Pose gardenSideFlowerPickupout = poseFactory.of(54.7551, 10.464, 90);
+    private final Pose gardenSideGardenPickupoutSegment1End = poseFactory.of(55.9213, 10.6022, 270);
+    //private final Pose gardenSideFlowerPickupin = poseFactory.of(13.9067, 47.1798, 180);
+    //private final Pose gardenSideFlowerPickupout = poseFactory.of(54.7551, 10.464, 270);
     private final Pose gardenSidePark = poseFactory.of(11.5247, 94.8573, 0);
     private final Pose gardenSideParkControl1 = poseFactory.of(26.8427, 41.9079, 0);
 
-    public Path gardenSideAuto() {
-        return path(line(gardenSideStart, gardenSideWait).constant(gardenSideWait), curve(gardenSideWait, gardenSideGardenPickupInControl1, gardenSideGardenPickupInControl2, gardenSideGardenPickupIn).heading(Interpolator.piecewise().until(0.5, Interpolator.linear(gardenSideGardenPickupInSegment1Start, gardenSideGardenPickupInSegment1End)).until(1, Interpolator.constant(gardenSideGardenPickupInSegment2Heading))), curve(gardenSideGardenPickupIn, gardenSideGardenPickupoutControl1, gardenSideGardenPickupoutControl2, gardenSideGardenPickupout).heading(Interpolator.piecewise().until(1, Interpolator.linear(gardenSideGardenPickupoutSegment1Start, gardenSideGardenPickupoutSegment1End))), line(gardenSideGardenPickupout, gardenSideFlowerPickupin).linear(gardenSideGardenPickupout, gardenSideFlowerPickupin), line(gardenSideFlowerPickupin, gardenSideFlowerPickupout).linear(gardenSideFlowerPickupin, gardenSideFlowerPickupout), curve(gardenSideFlowerPickupout, gardenSideParkControl1, gardenSidePark).linear(gardenSideFlowerPickupout, gardenSidePark));
+    public Command fire() {
+        return Command.build()
+            .setStart(() -> {
+                fireTime.reset();
+                intake.setPower(1.0);
+                sorter.setPower(1.0);
+            })
+            .setDone(() -> fireTime.time() > 5)
+            .setEnd((cond) -> {
+                sorter.setPower(-1.0);
+                fireTime.reset();
+            })
+            .requiring(pollenShooter)
+            .requiring(intake)
+            .requiring(sorter);
     }
 
-    /// GardenSide Auto, but we do everything (requires min 2sec pickup from flowers, and 1.5sec firing)
+    public Command init_fire() {
+        return instant(() -> pollenShooter.setVelocity(3000.0 * (28.0/60)))
+            .requiring(pollenShooter);
+    }
+
+    public Command gardenSideAuto() {
+        return sequential(
+            init_fire(),
+            follow(follower, line(gardenSideStart,gardenSideJump).constant(gardenSideJump)),
+            waitMs(2000),
+            fire(),
+            // Go to garden
+            follow(follower,
+                curve(gardenSideJump, gardenSideGardenPickupInControl1, gardenSideGardenPickupInControl2, gardenSideGardenPickupIn).heading(Interpolator.piecewise().until(0.5, Interpolator.linear(gardenSideGardenPickupInSegment1Start, gardenSideGardenPickupInSegment1End)).until(1, Interpolator.constant(gardenSideGardenPickupInSegment2Heading)))
+                    .with(
+                        Constants.foresightConfig.maxPathSpeed.at(20.0) // Slow down
+                    )
+            ),
+            // Come back from garden
+            follow(follower, curve(gardenSideGardenPickupIn, gardenSideGardenPickupoutControl1, gardenSideGardenPickupoutControl2, gardenSideGardenPickupout).heading(Interpolator.piecewise().until(1, Interpolator.linear(gardenSideGardenPickupoutSegment1Start, gardenSideGardenPickupoutSegment1End)))),
+            fire(),
+            // Park
+            follow(follower, curve(gardenSideGardenPickupout, gardenSideParkControl1, gardenSidePark).linear(gardenSideGardenPickupout, gardenSidePark)),
+            instant(() -> {
+                intake.setVelocity(0.0);
+                sorter.setPower(0.0);
+                pollenShooter.setVelocity(0.0);
+            }),
+            hold(follower, gardenSidePark)
+        );
+        // TODO: Rebuild the rest of the autos...
+        //return path(/*Fire preloads into hive*/ , line(gardenSideGardenPickupout, gardenSideFlowerPickupin).linear(gardenSideGardenPickupout, gardenSideFlowerPickupin), line(gardenSideFlowerPickupin, gardenSideFlowerPickupout).linear(gardenSideFlowerPickupin, gardenSideFlowerPickupout), );
+    }
+
+    /// GardenSide Auto, but we do everything (requires max 2sec pickup from flowers, and 1.5sec firing)
     private final Pose gardenSideDoAllStart = poseFactory.of(57, 10, 90);
     private final Pose gardenSideDoAllPath0 = poseFactory.of(57, 10.1, 90);
     private final Pose gardenSideDoAllPath1 = poseFactory.of(8.9348, 9.8326, 180);
@@ -136,19 +239,50 @@ public final class MainAuto extends OpMode {
 
     @Override
     public void init() {
+
+        follower = Constants.create(hardwareMap);
+
+        intake = hardwareMap.get(DcMotorEx.class, "intake");
+        pollenShooter = hardwareMap.get(DcMotorEx.class, "pollenFlywheel");
+        nectarShooter = hardwareMap.get(DcMotorEx.class, "nectarFlywheel");
+
+        sorter = hardwareMap.get(CRServo.class, "spin");
+        intake.setDirection(DcMotorSimple.Direction.REVERSE);
+
+        nectarShooter.setDirection(DcMotorSimple.Direction.REVERSE);
+
+        pollenPID = pollenShooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
+        nectarPID = nectarShooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
+
+        /*intakeCam = hardwareMap.get(HuskyLens.class, "huskyLens");
+        if (!intakeCam.knock()) {
+            telemetry.addLine("Intake camera (huskyLens) not responding");
+        }*/
+
+        pollenShooterVelocity = 0.0;
+        nectarShooterVelocity = 0.0;
+        intakePwr = 0.0;
+
+        allHubs = hardwareMap.getAll(LynxModule.class);
+
+        for (LynxModule module : allHubs) {
+            module.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+        }
+
+
         /// --- To add an auto: ---
         /// 1. Add name and description to enum
         /// 2. Paste poses and paths (all uniquely named and GROUPED into ONE path);
         /// 3. Add a line here. Template: starts.add(newStart);paths.add(newPath);
         ArrayList<Pose> starts = new ArrayList<>();
-        ArrayList<Path> paths = new ArrayList<>();
+        ArrayList<Command> paths = new ArrayList<>();
         starts.add(gardenSideStart);paths.add(gardenSideAuto());
-        starts.add(parkSideStart);paths.add(parkSideAuto());
-        starts.add(gardenSideDoAllStart);paths.add(gardenSideDoAll());
-        starts.add(poseFactory.of(0,0,0));paths.add(path(line(poseFactory.of(0,0,0), poseFactory.of(0,10,0)).linear(poseFactory.of(0,0,0),poseFactory.of(0,10,0))));
-        for (int i = 0; i < Autos.values().length; i++) {
+        //starts.add(parkSideStart);paths.add(parkSideAuto());
+        //starts.add(gardenSideDoAllStart);paths.add(gardenSideDoAll());
+        //starts.add(poseFactory.of(0,0,0));paths.add(path(line(poseFactory.of(0,0,0), poseFactory.of(0,10,0)).linear(poseFactory.of(0,0,0),poseFactory.of(0,10,0))));
+        for (int i = 0; i < Math.min(Math.min(Autos.values().length, starts.size()), paths.size()); i++) {
             Autos.values()[i].setStart(starts.get(i));
-            Autos.values()[i].setPath(paths.get(i));
+            Autos.values()[i].setCommand(paths.get(i));
         }
 
 
@@ -197,14 +331,17 @@ public final class MainAuto extends OpMode {
         }
 
         Scheduler.reset();
-        follower = Constants.create(hardwareMap);
         follower.setPose(chosenAuto.getStart());
 
-        schedule(follow(follower, chosenAuto.getPath()));
+        schedule(chosenAuto.getCommand());
     }
 
     @Override
     public void loop() {
+        for (LynxModule module : allHubs) {
+            module.clearBulkCache();
+        }
+
 
         follower.update();
         Scheduler.execute();
