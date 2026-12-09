@@ -5,6 +5,23 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 @Config
 public class DriveConstants {
+
+  public static double pollen_kP = 30;
+  public static double pollen_kI = 3;
+  public static double pollen_kD = 4;
+  public static double pollen_kF = 0;
+
+  public static PIDFCoefficients getPollenPIDF() {return new PIDFCoefficients(pollen_kP, pollen_kI, pollen_kD, pollen_kF);}
+
+  public static double nectar_kP = 10;
+  public static double nectar_kI = 1;
+  public static double nectar_kD = 65;
+  public static double nectar_kF = 30;
+
+  public static PIDFCoefficients getNectarPIDF() {return new PIDFCoefficients(nectar_kP, nectar_kI, nectar_kD, nectar_kF);}
+
+  /// Outdated
+
   // PID constants for the flywheel / shooter
   public static double p = 200;
   public static double i = 5;
