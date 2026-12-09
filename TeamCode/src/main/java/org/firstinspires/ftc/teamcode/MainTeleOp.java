@@ -286,12 +286,12 @@ public class MainTeleOp extends OpMode {
     String algorithmLog = follower.debug().algorithm().toString();
     String localizerLog = follower.debug().localizer().toString();
     String followStateLog = follower.debug().followState().toString();
-    /* // Pedro Log
-    telemetry.addLine("DriveTrain\n"+drivetrainLog+"\n");
-    telemetry.addLine("Algorithm\n"+algorithmLog+"\n");
+    // Pedro Log
+    //telemetry.addLine("DriveTrain\n"+drivetrainLog+"\n");
+    //telemetry.addLine("Algorithm\n"+algorithmLog+"\n");
     telemetry.addLine("Localizer\n"+localizerLog+"\n");
-    telemetry.addLine("Follow State\n"+followStateLog+"\n");
-     */
+    //telemetry.addLine("Follow State\n"+followStateLog+"\n");
+
     if (pollenRPMdata.isEmpty()) {pollenRPMdata.add(0.0);}
     if (nectarRPMdata.isEmpty()) {nectarRPMdata.add(0.0);}
     packet.put("Pollen set RPM", pollenShooterVelocity*(60.0/28));

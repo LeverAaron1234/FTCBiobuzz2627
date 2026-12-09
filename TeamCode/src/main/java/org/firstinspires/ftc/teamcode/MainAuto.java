@@ -124,15 +124,15 @@ public final class MainAuto extends OpMode {
     private final Pose gardenSideJump = poseFactory.of(56,12,270);
     private final Pose gardenSideGardenPickupIn = poseFactory.of(10, 10, -100);
     private final Pose gardenSideGardenPickupInControl1 = poseFactory.of(41.7981, 29.3946, 0);
-    private final Pose gardenSideGardenPickupInControl2 = poseFactory.of(38.2116, 11.887, 0);
+    private final Pose gardenSideGardenPickupInControl2 = poseFactory.of(38.2116, 13.887, 0);
     private final Pose gardenSideGardenPickupInSegment1Start = poseFactory.of(10, 10, 270);
-    private final Pose gardenSideGardenPickupInSegment1End = poseFactory.of(10, 10, 260);
+    private final Pose gardenSideGardenPickupInSegment1End = poseFactory.of(10, 10, 265);
     private final Pose gardenSideGardenPickupInSegment2Heading = poseFactory.of(10, 10, -100);
-    private final Pose gardenSideGardenPickupout = poseFactory.of(55.9213, 10.6022, 270);
+    private final Pose gardenSideGardenPickupout = poseFactory.of(55.9213, 12.6022, 270);
     private final Pose gardenSideGardenPickupoutControl1 = poseFactory.of(24.3253, 17.7272, 0);
     private final Pose gardenSideGardenPickupoutControl2 = poseFactory.of(49.5483, 15.2753, 0);
-    private final Pose gardenSideGardenPickupoutSegment1Start = poseFactory.of(55.9213, 10.6022, 180);
-    private final Pose gardenSideGardenPickupoutSegment1End = poseFactory.of(55.9213, 10.6022, 270);
+    private final Pose gardenSideGardenPickupoutSegment1Start = poseFactory.of(55.9213, 12.6022, 180);
+    private final Pose gardenSideGardenPickupoutSegment1End = poseFactory.of(55.9213, 12.6022, 270);
     private final Pose gardenSidePark = poseFactory.of(11.5247, 94.8573, 0);
     private final Pose gardenSideParkControl1 = poseFactory.of(26.8427, 41.9079, 0);
 
@@ -158,12 +158,6 @@ public final class MainAuto extends OpMode {
             .requiring(pollenShooter);
     }
 
-
-    //private final Pose gardenSideFlowerPickupin = poseFactory.of(13.9067, 47.1798, 180);
-    //private final Pose gardenSideFlowerPickupout = poseFactory.of(54.7551, 10.464, 270);
-
-    /**
-     * */
     public Command gardenSideAuto() {
         return sequential(
                 init_fire(),
@@ -174,7 +168,7 @@ public final class MainAuto extends OpMode {
                 follow(follower,
                         curve(gardenSideJump, gardenSideGardenPickupInControl1, gardenSideGardenPickupInControl2, gardenSideGardenPickupIn).heading(Interpolator.piecewise().until(0.5, Interpolator.linear(gardenSideGardenPickupInSegment1Start, gardenSideGardenPickupInSegment1End)).until(1, Interpolator.constant(gardenSideGardenPickupInSegment2Heading)))
                                 .with(
-                                        Constants.foresightConfig.maxPathSpeed.at(0.33) // Slow down
+                                        Constants.foresightConfig.maxPathSpeed.at(0.75) // Slow down
                                 )
                 ),
                 // Come back from garden
@@ -189,9 +183,8 @@ public final class MainAuto extends OpMode {
                 }),
                 hold(follower, gardenSidePark)
         );
-        // TODO: Rebuild the rest of the autos...
-        //return path(/*Fire preloads into hive*/ , line(gardenSideGardenPickupout, gardenSideFlowerPickupin).linear(gardenSideGardenPickupout, gardenSideFlowerPickupin), line(gardenSideFlowerPickupin, gardenSideFlowerPickupout).linear(gardenSideFlowerPickupin, gardenSideFlowerPickupout), );
     }
+    // TODO: Rebuild the rest of the autos...
 
     /// GardenSide Auto, but we do everything (requires max 2sec pickup from flowers, and 1.5sec firing)
     private final Pose gardenSideDoAllStart = poseFactory.of(57, 10, 90);
@@ -225,17 +218,35 @@ public final class MainAuto extends OpMode {
 
     /// ParkSide Auto Method
     private final Pose parkSideStart = poseFactory.of(61, 132, 90);
-    private final Pose parkSideWaitStart = poseFactory.of(61, 132.1, 270);
-    private final Pose parkSideWait = poseFactory.of(61, 132, 270);
-    private final Pose parkSidePickupIn = poseFactory.of(48.4697, 125.0281, 90);
-    private final Pose parkSidePickupInControl1 = poseFactory.of(64.3449, 104.4101, 0);
-    private final Pose parkSidePickupOut = poseFactory.of(61, 132, 270);
-    private final Pose parkSidePickupOutControl1 = poseFactory.of(64.9719, 105.1067, 0);
+    //private final Pose parkSideWaitStart = poseFactory.of(61, 132, 270);
+    private final Pose parkSideWait = poseFactory.of(61, 130, 90);
+    //private final Pose parkSidePickupIn = poseFactory.of(48.4697, 125.0281, 90);
+    //private final Pose parkSidePickupInControl1 = poseFactory.of(64.3449, 104.4101, 0);
+    //private final Pose parkSidePickupOut = poseFactory.of(61, 132, 270);
+    //private final Pose parkSidePickupOutControl1 = poseFactory.of(64.9719, 105.1067, 0);
     private final Pose parkSidePark = poseFactory.of(10.0225, 116.3876, 0);
     private final Pose parkSideParkControl1 = poseFactory.of(66.2539, 115.9034, 0);
 
-    public Path parkSideAuto() {
-        return path(line(parkSideWaitStart, parkSideWait).linear(parkSideWaitStart, parkSideWait), curve(parkSideWait, parkSidePickupInControl1, parkSidePickupIn).linear(parkSideWait, parkSidePickupIn), curve(parkSidePickupIn, parkSidePickupOutControl1, parkSidePickupOut).linear(parkSidePickupIn, parkSidePickupOut), curve(parkSidePickupOut, parkSideParkControl1, parkSidePark).linear(parkSidePickupOut, parkSidePark));
+    public Command parkSideAuto() { // Only use w/ teammate that is decent on gardenSide
+        return sequential(
+            init_fire(),
+            follow(follower, path(line(parkSideStart, parkSideWait).linear(parkSideStart, parkSideWait))),
+            waitMs(8000), // Increase for actual comp
+            instant(() -> {
+                intake.setPower(1.0);
+                sorter.setPower(1.0);
+            }),
+            waitMs(1000),
+            fire(),
+            follow(follower, curve(parkSideWait, parkSideParkControl1, parkSidePark).linear(parkSideWait, parkSidePark)),
+            instant(() -> {
+                intake.setPower(0.0);
+                sorter.setPower(0.0);
+                pollenShooter.setVelocity(0.0);
+            }),
+            hold(follower, parkSidePark)
+        );
+        //return path(/*wait*/, curve(parkSideWait, parkSidePickupInControl1, parkSidePickupIn).linear(parkSideWait, parkSidePickupIn), curve(parkSidePickupIn, parkSidePickupOutControl1, parkSidePickupOut).linear(parkSidePickupIn, parkSidePickupOut), );
     }
 
 
@@ -281,7 +292,7 @@ public final class MainAuto extends OpMode {
         ArrayList<Pose> starts = new ArrayList<>();
         ArrayList<Command> paths = new ArrayList<>();
         starts.add(gardenSideStart);paths.add(gardenSideAuto());
-        //starts.add(parkSideStart);paths.add(parkSideAuto());
+        starts.add(parkSideStart);paths.add(parkSideAuto());
         //starts.add(gardenSideDoAllStart);paths.add(gardenSideDoAll());
         //starts.add(poseFactory.of(0,0,0));paths.add(path(line(poseFactory.of(0,0,0), poseFactory.of(0,10,0)).linear(poseFactory.of(0,0,0),poseFactory.of(0,10,0))));
         for (int i = 0; i < Math.min(Math.min(Autos.values().length, starts.size()), paths.size()); i++) {
