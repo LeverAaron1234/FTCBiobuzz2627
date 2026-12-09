@@ -170,7 +170,7 @@ public final class MainAuto extends OpMode {
             follow(follower,
                 curve(gardenSideJump, gardenSideGardenPickupInControl1, gardenSideGardenPickupInControl2, gardenSideGardenPickupIn).heading(Interpolator.piecewise().until(0.5, Interpolator.linear(gardenSideGardenPickupInSegment1Start, gardenSideGardenPickupInSegment1End)).until(1, Interpolator.constant(gardenSideGardenPickupInSegment2Heading)))
                     .with(
-                        Constants.foresightConfig.maxPathSpeed.at(20.0) // Slow down
+                        Constants.foresightConfig.maxPathSpeed.at(0.33) // Slow down
                     )
             ),
             // Come back from garden
