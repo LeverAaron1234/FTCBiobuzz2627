@@ -21,15 +21,7 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-<<<<<<< HEAD
-import org.firstinspires.ftc.teamcode.Prism.GoBildaPrismDriver;
-import org.firstinspires.ftc.teamcode.Prism.PrismAnimations;
-import org.firstinspires.ftc.teamcode.appendages.Shooter;
-import org.firstinspires.ftc.teamcode.codersToolbox.LevisFunctions;
-import org.firstinspires.ftc.teamcode.codersToolbox.PIDController;
-=======
 import org.firstinspires.ftc.teamcode.codersToolbox.CodersToolbox;
->>>>>>> 5fd1fc745b0fbef5cde315ce3341574ffd7b8826
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 import java.util.ArrayList;
