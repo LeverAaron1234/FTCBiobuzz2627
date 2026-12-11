@@ -52,7 +52,7 @@ public class MainTeleOp extends OpMode {
   // Other variables
 
   double stepSize = 64;
-  double pollenShooterVelocity;
+  double pollenShooterVelocity = 3100;
   double nectarShooterVelocity;
   double intakePwr;
 
@@ -222,13 +222,20 @@ public class MainTeleOp extends OpMode {
     }
 
 
-    // NOTE: Best launcher velocity is ~3700 RPM
-    pollenShooterVelocity =
+    // NOTE: Best launcher velocity is ~3000 RPM
+    if (gamepad1.dpadUpWasPressed()) {
+      pollenShooterVelocity += stepSize;
+    }
+    if (gamepad1.dpadDownWasPressed()) {
+      pollenShooterVelocity -= stepSize;
+    }
+
+    /*pollenShooterVelocity =
             Math.max(
                     Math.min(
                         pollenShooterVelocity + ((gamepad1.dpadUpWasPressed())? stepSize : 0) - ((gamepad1.dpadDownWasPressed())? stepSize : 0),
                         2800.0),
-                    0.0);
+                    0.0);*/
     if (gamepad1.dpadRightWasPressed()) {
       stepSize *= 2;
     } else if (gamepad1.dpadLeftWasPressed()) {
@@ -289,7 +296,7 @@ public class MainTeleOp extends OpMode {
     // Pedro Log
     //telemetry.addLine("DriveTrain\n"+drivetrainLog+"\n");
     //telemetry.addLine("Algorithm\n"+algorithmLog+"\n");
-    telemetry.addLine("Localizer\n"+localizerLog+"\n");
+    //telemetry.addLine("Localizer\n"+localizerLog+"\n");
     //telemetry.addLine("Follow State\n"+followStateLog+"\n");
 
     if (pollenRPMdata.isEmpty()) {pollenRPMdata.add(0.0);}
