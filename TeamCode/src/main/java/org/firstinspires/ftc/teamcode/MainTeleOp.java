@@ -19,6 +19,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.codersToolbox.CodersToolbox;
@@ -55,11 +56,16 @@ public class MainTeleOp extends OpMode {
   double pollenShooterVelocity = 3100;
   double nectarShooterVelocity;
   double intakePwr;
+  static final double STOPPER_OPEN = 0.0;// Is it open?
+  static final double STOPPER_CLOSED = 1.0;// Is it closed?
 
   // --- Motors / Servos / Sensors ---
   DcMotorEx intake;
   DcMotorEx pollenShooter;
   DcMotorEx nectarShooter;
+
+  Servo pollen_stoper;
+  Servo flower_pusher;
 
   CRServo sorter;
 
@@ -87,6 +93,11 @@ public class MainTeleOp extends OpMode {
     intake = hardwareMap.get(DcMotorEx.class, "intake");
     pollenShooter = hardwareMap.get(DcMotorEx.class, "pollenFlywheel");
     nectarShooter = hardwareMap.get(DcMotorEx.class, "nectarFlywheel");
+
+    pollen_stoper = hardwareMap.get(Servo.class, "stopper");// Need to add to config
+    pollen_stoper.setPosition(0.0); // Should already be there, but we need to check if 0 is blocking or not
+
+    flower_pusher = hardwareMap.get(Servo.class, "pusher");
 
     sorter = hardwareMap.get(CRServo.class, "spin");
     intake.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -208,19 +219,21 @@ public class MainTeleOp extends OpMode {
     if (gamepad1.right_trigger >= 0.2) {
       intake.setPower(gamepad1.right_trigger);
       sorter.setPower(1.0);
+      pollen_stoper.setPosition(STOPPER_OPEN);// Open
     } else if (gamepad1.left_bumper) {
       intake.setPower(-1.0);
       sorter.setPower(-1.0);
+      pollen_stoper.setPosition(STOPPER_CLOSED);// Blocking
     } else if (gamepad1.right_bumper) {
       intake.setPower(1.0);
       sorter.setPower(-1.0);
+      pollen_stoper.setPosition(STOPPER_CLOSED);// Blocking
     } else {
       if (intake.getPower() != 0.0 || sorter.getPower() != 0.0) {
         intake.setPower(0.0);
         sorter.setPower(0.0);
       }
     }
-
 
     // NOTE: Best launcher velocity is ~3000 RPM
     if (gamepad1.dpadUpWasPressed()) {
