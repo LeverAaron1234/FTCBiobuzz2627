@@ -58,6 +58,9 @@ public class MainTeleOp extends OpMode {
   double intakePwr;
   static final double STOPPER_OPEN = 0.0;// Is it open?
   static final double STOPPER_CLOSED = 1.0;// Is it closed?
+  static final double PUSHER_IN = 0.0;// Is it in?
+  static final double PUSHER_OUT = 1.0;// Is it out?
+  boolean pusher_out = false;
 
   // --- Motors / Servos / Sensors ---
   DcMotorEx intake;
@@ -98,6 +101,7 @@ public class MainTeleOp extends OpMode {
     pollen_stoper.setPosition(0.0); // Should already be there, but we need to check if 0 is blocking or not
 
     flower_pusher = hardwareMap.get(Servo.class, "pusher");
+    flower_pusher.setPosition(PUSHER_IN);
 
     sorter = hardwareMap.get(CRServo.class, "spin");
     intake.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -232,6 +236,14 @@ public class MainTeleOp extends OpMode {
       if (intake.getPower() != 0.0 || sorter.getPower() != 0.0) {
         intake.setPower(0.0);
         sorter.setPower(0.0);
+      }
+    }
+
+    if (gamepad1.yWasPressed()) {
+      if (!pusher_out) {// If the pusher is in, put it out
+      flower_pusher.setPosition(PUSHER_OUT);
+      } else {// If the pusher is out, bring it in
+        flower_pusher.setPosition(PUSHER_IN);
       }
     }
 
