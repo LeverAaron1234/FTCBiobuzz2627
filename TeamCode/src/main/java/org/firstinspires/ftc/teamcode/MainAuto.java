@@ -26,6 +26,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.robot.Robot;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -68,6 +69,8 @@ public final class MainAuto extends OpMode {
     DcMotorEx intake;
     DcMotorEx pollenShooter;
     DcMotorEx nectarShooter;
+
+    Servo pollenStopper;
 
     CRServo sorter;
 
@@ -142,27 +145,33 @@ public final class MainAuto extends OpMode {
                 fireTime.reset();
                 intake.setPower(1.0);
                 sorter.setPower(1.0);
+                pollenStopper.setPosition(0.0);
             })
             .setDone(() -> fireTime.time() > 5)
             .setEnd((cond) -> {
-                sorter.setPower(-1.0);
+                sorter.setPower(0.0);
+                pollenStopper.setPosition(1.0);
                 fireTime.reset();
             })
             .requiring(pollenShooter)
             .requiring(intake)
-            .requiring(sorter);
+            .requiring(sorter)
+            .requiring(pollenStopper);
     }
 
     public Command init_fire() {
-        return instant(() -> pollenShooter.setVelocity(3000.0 * (28.0/60)))
-            .requiring(pollenShooter);
+        return instant(() -> {
+                pollenShooter.setVelocity(3000.0 * (28.0/60));
+                pollenStopper.setPosition(1.0);
+            }
+        ).requiring(pollenShooter);
     }
 
     public Command gardenSideAuto() {
         return sequential(
                 init_fire(),
                 follow(follower, line(gardenSideStart,gardenSideJump).constant(gardenSideJump)),
-                waitMs(2000),
+                waitMs(4000),
                 fire(),
                 // Go to garden
                 follow(follower,
@@ -171,6 +180,7 @@ public final class MainAuto extends OpMode {
                                         Constants.foresightConfig.maxPathSpeed.at(0.75) // Slow down
                                 )
                 ),
+                waitMs(4000),
                 // Come back from garden
                 follow(follower, curve(gardenSideGardenPickupIn, gardenSideGardenPickupoutControl1, gardenSideGardenPickupoutControl2, gardenSideGardenPickupout).heading(Interpolator.piecewise().until(1, Interpolator.linear(gardenSideGardenPickupoutSegment1Start, gardenSideGardenPickupoutSegment1End)))),
                 fire(),
@@ -180,6 +190,7 @@ public final class MainAuto extends OpMode {
                     intake.setVelocity(0.0);
                     sorter.setPower(0.0);
                     pollenShooter.setVelocity(0.0);
+                    pollenStopper.setPosition(1.0);
                 }),
                 hold(follower, gardenSidePark)
         );
@@ -235,6 +246,7 @@ public final class MainAuto extends OpMode {
             instant(() -> {
                 intake.setPower(1.0);
                 sorter.setPower(1.0);
+                pollenStopper.setPosition(0.0);
             }),
             waitMs(1000),
             fire(),
@@ -243,6 +255,7 @@ public final class MainAuto extends OpMode {
                 intake.setPower(0.0);
                 sorter.setPower(0.0);
                 pollenShooter.setVelocity(0.0);
+                pollenStopper.setPosition(1.0);
             }),
             hold(follower, parkSidePark)
         );
@@ -260,6 +273,7 @@ public final class MainAuto extends OpMode {
         intake = hardwareMap.get(DcMotorEx.class, "intake");
         pollenShooter = hardwareMap.get(DcMotorEx.class, "pollenFlywheel");
         nectarShooter = hardwareMap.get(DcMotorEx.class, "nectarFlywheel");
+        pollenStopper = hardwareMap.get(Servo.class, "stopper");
 
         sorter = hardwareMap.get(CRServo.class, "spin");
         intake.setDirection(DcMotorSimple.Direction.REVERSE);

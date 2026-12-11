@@ -97,7 +97,7 @@ public class MainTeleOp extends OpMode {
     pollen_stoper = hardwareMap.get(Servo.class, "stopper");// Need to add to config
     pollen_stoper.setPosition(0.0); // Should already be there, but we need to check if 0 is blocking or not
 
-    flower_pusher = hardwareMap.get(Servo.class, "pusher");
+    //flower_pusher = hardwareMap.get(Servo.class, "pusher");
 
     sorter = hardwareMap.get(CRServo.class, "spin");
     intake.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -117,7 +117,7 @@ public class MainTeleOp extends OpMode {
 
     // --- Variables ---
 
-    pollenShooterVelocity = 0.0;
+    pollenShooterVelocity = 3000.0 * (28/60.0);
     nectarShooterVelocity = 0.0;
     intakePwr = 0.0;
 
@@ -226,7 +226,7 @@ public class MainTeleOp extends OpMode {
       pollen_stoper.setPosition(STOPPER_CLOSED);// Blocking
     } else if (gamepad1.right_bumper) {
       intake.setPower(1.0);
-      sorter.setPower(-1.0);
+      sorter.setPower(1.0);
       pollen_stoper.setPosition(STOPPER_CLOSED);// Blocking
     } else {
       if (intake.getPower() != 0.0 || sorter.getPower() != 0.0) {
@@ -241,6 +241,10 @@ public class MainTeleOp extends OpMode {
     }
     if (gamepad1.dpadDownWasPressed()) {
       pollenShooterVelocity -= stepSize;
+    }
+
+    if (gamepad1.rightStickButtonWasPressed()) {
+      follower.localizer.reset();
     }
 
     /*pollenShooterVelocity =
@@ -324,6 +328,10 @@ public class MainTeleOp extends OpMode {
     packet.put("Step size", stepSize);
     packet.put("Step size RPM", stepSize * (60.0/28));
 
+    telemetry.addLine("Pinpoint State (Press Right stick to reset the pinpoint)");
+    telemetry.addData("  X", follower.localizer.state().pose().x());
+    telemetry.addData("  Y", follower.localizer.state().pose().y());
+    telemetry.addData("  Heading", follower.localizer.state().pose().heading());
     telemetry.addLine("Flywheel Speeds:");
     telemetry.addData("  Step size", stepSize);
     telemetry.addData("  Step size RPM", stepSize * (60.0/28));
