@@ -11,6 +11,7 @@ import static com.pedropathing.ivy.pedro.PedroCommands.hold;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
+import com.pedropathing.math.Vector2D;
 import com.pedropathing.paths.Path;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
@@ -128,26 +129,30 @@ public final class MainAuto extends OpMode {
     private final Pose gardenSideGardenPickupIn = poseFactory.of(10, 10, -100);
     private final Pose gardenSideGardenPickupInControl1 = poseFactory.of(41.7981, 29.3946, 0);
     private final Pose gardenSideGardenPickupInControl2 = poseFactory.of(38.2116, 13.887, 0);
-    private final Pose gardenSideGardenPickupInSegment1Start = poseFactory.of(10, 10, 270);
-    private final Pose gardenSideGardenPickupInSegment1End = poseFactory.of(10, 10, 265);
-    private final Pose gardenSideGardenPickupInSegment2Heading = poseFactory.of(10, 10, -100);
+    private final Pose gardenSideGardenPickupInSegment1Start = poseFactory.of(18, 25, 255);
+    private final Pose gardenSideGardenPickupInSegment1End = poseFactory.of(18, 25, 255);
+    private final Pose gardenSideGardenPickupInSegment2Heading = poseFactory.of(18, 25, 255);
     private final Pose gardenSideGardenPickupout = poseFactory.of(55.9213, 12.6022, 270);
     private final Pose gardenSideGardenPickupoutControl1 = poseFactory.of(24.3253, 17.7272, 0);
     private final Pose gardenSideGardenPickupoutControl2 = poseFactory.of(49.5483, 15.2753, 0);
     private final Pose gardenSideGardenPickupoutSegment1Start = poseFactory.of(55.9213, 12.6022, 180);
     private final Pose gardenSideGardenPickupoutSegment1End = poseFactory.of(55.9213, 12.6022, 270);
-    private final Pose gardenSidePark = poseFactory.of(11.5247, 94.8573, 0);
+    private final Pose gardenSidePark = poseFactory.of(15, 94.8573, 0);
     private final Pose gardenSideParkControl1 = poseFactory.of(26.8427, 41.9079, 0);
 
     public Command fire() {
         return Command.build()
             .setStart(() -> {
                 fireTime.reset();
-                intake.setPower(1.0);
-                sorter.setPower(1.0);
-                pollenStopper.setPosition(0.0);
             })
-            .setDone(() -> fireTime.time() > 5)
+            .setExecute(() -> {
+                if (fireTime.time() >= 1) {
+                    intake.setPower(1.0);
+                    sorter.setPower(1.0);
+                    pollenStopper.setPosition(0.0);
+                }
+            })
+            .setDone(() -> fireTime.time() > 4)
             .setEnd((cond) -> {
                 sorter.setPower(0.0);
                 pollenStopper.setPosition(1.0);
@@ -160,11 +165,20 @@ public final class MainAuto extends OpMode {
     }
 
     public Command init_fire() {
-        return instant(() -> {
-                pollenShooter.setVelocity(3000.0 * (28.0/60));
+        return Command.build()
+            .setStart(() -> {
+                pollenShooter.setVelocity(3100.0 * (28.0/60));
                 pollenStopper.setPosition(1.0);
-            }
-        ).requiring(pollenShooter);
+            })
+            .setDone(() -> true)
+            .requiring(pollenShooter)
+            .requiring(pollenStopper);
+
+//        return instant(() -> {
+//                pollenShooter.setVelocity(3100.0 * (28.0/60));
+//                pollenStopper.setPosition(1.0);
+//            }
+//        ).requiring(pollenShooter);
     }
 
     public Command gardenSideAuto() {
@@ -175,12 +189,12 @@ public final class MainAuto extends OpMode {
                 fire(),
                 // Go to garden
                 follow(follower,
-                        curve(gardenSideJump, gardenSideGardenPickupInControl1, gardenSideGardenPickupInControl2, gardenSideGardenPickupIn).heading(Interpolator.piecewise().until(0.5, Interpolator.linear(gardenSideGardenPickupInSegment1Start, gardenSideGardenPickupInSegment1End)).until(1, Interpolator.constant(gardenSideGardenPickupInSegment2Heading)))
+                        path(curve(gardenSideJump, gardenSideGardenPickupInControl1, gardenSideGardenPickupInControl2, gardenSideGardenPickupIn).heading(Interpolator.piecewise().until(0.5, Interpolator.linear(gardenSideGardenPickupInSegment1Start, gardenSideGardenPickupInSegment1End)).until(1, Interpolator.constant(gardenSideGardenPickupInSegment2Heading))), /*grab corner*/line(gardenSideGardenPickupIn, poseFactory.of(18, 25, 270)).heading(Interpolator.constant(poseFactory.of(18, 25, 270))))
                                 .with(
-                                        Constants.foresightConfig.maxPathSpeed.at(0.75) // Slow down
+                                        Constants.foresightConfig.maxPathSpeed.at(0.75), // Slow down
+                                        Constants.foresightConfig.parametricTConstraint.at(0.05)
                                 )
                 ),
-                waitMs(4000),
                 // Come back from garden
                 follow(follower, curve(gardenSideGardenPickupIn, gardenSideGardenPickupoutControl1, gardenSideGardenPickupoutControl2, gardenSideGardenPickupout).heading(Interpolator.piecewise().until(1, Interpolator.linear(gardenSideGardenPickupoutSegment1Start, gardenSideGardenPickupoutSegment1End)))),
                 fire(),
@@ -195,7 +209,6 @@ public final class MainAuto extends OpMode {
                 hold(follower, gardenSidePark)
         );
     }
-    // TODO: Rebuild the rest of the autos...
 
     /// GardenSide Auto, but we do everything (requires max 2sec pickup from flowers, and 1.5sec firing)
     private final Pose gardenSideDoAllStart = poseFactory.of(57, 10, 90);
@@ -229,7 +242,6 @@ public final class MainAuto extends OpMode {
 
     /// ParkSide Auto Method
     private final Pose parkSideStart = poseFactory.of(61, 132, 90);
-    //private final Pose parkSideWaitStart = poseFactory.of(61, 132, 270);
     private final Pose parkSideWait = poseFactory.of(61, 130, 90);
     //private final Pose parkSidePickupIn = poseFactory.of(48.4697, 125.0281, 90);
     //private final Pose parkSidePickupInControl1 = poseFactory.of(64.3449, 104.4101, 0);
@@ -242,13 +254,7 @@ public final class MainAuto extends OpMode {
         return sequential(
             init_fire(),
             follow(follower, path(line(parkSideStart, parkSideWait).linear(parkSideStart, parkSideWait))),
-            waitMs(8000), // Increase for actual comp
-            instant(() -> {
-                intake.setPower(1.0);
-                sorter.setPower(1.0);
-                pollenStopper.setPosition(0.0);
-            }),
-            waitMs(1000),
+            waitMs(7000),
             fire(),
             follow(follower, curve(parkSideWait, parkSideParkControl1, parkSidePark).linear(parkSideWait, parkSidePark)),
             instant(() -> {
@@ -371,10 +377,19 @@ public final class MainAuto extends OpMode {
             module.clearBulkCache();
         }
 
+        String drivetrainLog = follower.debug().drivetrain().toString();
+        String algorithmLog = follower.debug().algorithm().toString();
+        String localizerLog = follower.debug().localizer().toString();
+        String followStateLog = follower.debug().followState().toString();
 
         follower.update();
         Scheduler.execute();
         telemetry.addData("Time elapsed:", getRuntime());
+        // Pedro Log
+        //telemetry.addLine("DriveTrain\n"+drivetrainLog+"\n");
+        //telemetry.addLine("Algorithm\n"+algorithmLog+"\n");
+        telemetry.addLine("Localizer\n"+localizerLog+"\n");
+        //telemetry.addLine("Follow State\n"+followStateLog+"\n");
         telemetry.update();
     }
 

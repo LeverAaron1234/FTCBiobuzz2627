@@ -53,14 +53,16 @@ public class MainTeleOp extends OpMode {
   // Other variables
 
   double stepSize = 64;
-  double pollenShooterVelocity = 3100;
+  double pollenShooterVelocity = 3157;
   double nectarShooterVelocity;
   double intakePwr;
-  static final double STOPPER_OPEN = 0.0;// Is it open?
-  static final double STOPPER_CLOSED = 1.0;// Is it closed?
+  static final double STOPPER_OPEN = 0.0;
+  static final double STOPPER_CLOSED = 1.0;
   static final double PUSHER_IN = 0.0;// Is it in?
   static final double PUSHER_OUT = 1.0;// Is it out?
   boolean pusher_out = false;
+
+  boolean isFieldCentric = false;
 
   // --- Motors / Servos / Sensors ---
   DcMotorEx intake;
@@ -255,9 +257,10 @@ public class MainTeleOp extends OpMode {
       pollenShooterVelocity -= stepSize;
     }
 
-    if (gamepad1.rightStickButtonWasPressed()) {
+    /*if (gamepad1.rightStickButtonWasPressed()) {
       follower.localizer.reset();
-    }
+      isFieldCentric = !isFieldCentric;
+    }*/
 
     /*pollenShooterVelocity =
             Math.max(
@@ -307,7 +310,11 @@ public class MainTeleOp extends OpMode {
      * DO NOT get any input here, only use the variables from calculations.
      */
 
-    ManualDrive.driveOrHold(follower, powers);
+    if (isFieldCentric) {
+      ManualDrive.driveOrHold(follower, powers);
+    } else {
+      ManualDrive.driveOrHold(follower, driveVar, strafe, turn);
+    }
 
     pollenShooter.setVelocity(pollenShooterVelocity);
     nectarShooter.setVelocity(nectarShooterVelocity);
