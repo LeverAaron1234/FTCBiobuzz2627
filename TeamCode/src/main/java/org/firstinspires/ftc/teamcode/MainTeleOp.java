@@ -9,6 +9,7 @@ import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.dfrobot.HuskyLens;
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -22,10 +23,13 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.codersToolbox.CodersToolbox;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 @TeleOp(group="Opmode")
@@ -33,6 +37,8 @@ public class MainTeleOp extends OpMode {
 
   private final ElapsedTime runtime = new ElapsedTime();
   private ElapsedTime deltaTime = new ElapsedTime();
+  private GoBildaPinpointDriver pinpoint;
+  private HashMap<String, Double> pinpointData;
 
   private List<LynxModule> allHubs;
 
@@ -40,6 +46,7 @@ public class MainTeleOp extends OpMode {
 
   private ArrayList<Double> nectarRPMdata;
   private ArrayList<Double> pollenRPMdata;
+
 
   private Follower follower;
 
@@ -98,6 +105,14 @@ public class MainTeleOp extends OpMode {
     intake = hardwareMap.get(DcMotorEx.class, "intake");
     pollenShooter = hardwareMap.get(DcMotorEx.class, "pollenFlywheel");
     nectarShooter = hardwareMap.get(DcMotorEx.class, "nectarFlywheel");
+
+    pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
+    pinpointData = new HashMap<String, Double>();
+    pinpointData.put("Last Heading", 0.0);
+    pinpointData.put("Unchanged loops", 0.0);
+    pinpointData.put("Max Unchanged loops", 0.0);
+    pinpointData.put("X", 0.0);
+    pinpointData.put("Y", 0.0);
 
     pollen_stoper = hardwareMap.get(Servo.class, "stopper");// Need to add to config
     pollen_stoper.setPosition(0.0); // Should already be there, but we need to check if 0 is blocking or not
@@ -211,6 +226,26 @@ public class MainTeleOp extends OpMode {
     nectarPID = new PIDFCoefficients(DriveConstants.nectar_kP, DriveConstants.nectar_kI, DriveConstants.nectar_kD, DriveConstants.nectar_kF);
 
 
+    if (pinpointData.get("Last Heading") + 0.01 > pinpoint.getHeading(AngleUnit.DEGREES) && pinpointData.get("Last Heading") - 0.01 < pinpoint.getHeading(AngleUnit.DEGREES)) {
+      pinpointData.put("Unchanged loops", pinpointData.get("Unchanged loops") + 1);
+    } else {
+      pinpointData.put("Unchanged loops", 0.0);
+    }
+    if (pinpointData.get("Unchanged loops") > pinpointData.get("Max Unchanged loops")) {
+      pinpointData.put("Max Unchanged loops", pinpointData.get("Unchanged loops"));
+    }
+    pinpointData.put("X", pinpoint.getPosX(DistanceUnit.INCH));
+    pinpointData.put("Y", pinpoint.getPosY(DistanceUnit.INCH));
+    pinpointData.put("Last Heading", pinpoint.getHeading(AngleUnit.RADIANS) * 180 / Math.PI);
+
+    telemetry.addLine("Pinpoint");
+    telemetry.addData("  Status", pinpoint.getDeviceStatus().name());
+    telemetry.addData("  Frequency", pinpoint.getFrequency());
+    pinpointData.forEach((key, value) -> {
+      telemetry.addData("  " + key, value);
+    });
+
+
     PIDFCoefficients pollenCoff = pollenShooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
     PIDFCoefficients nectarCoff = nectarShooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
     
@@ -247,6 +282,13 @@ public class MainTeleOp extends OpMode {
       } else {// If the pusher is out, bring it in
         //flower_pusher.setPosition(PUSHER_IN);
       }
+    }
+
+    if (gamepad1.aWasPressed()) {
+      pinpoint.resetPosAndIMU();
+    }
+    if (gamepad1.bWasPressed()) {
+      pinpoint.recalibrateIMU();
     }
 
     // NOTE: Best launcher velocity is ~3000 RPM
@@ -347,10 +389,6 @@ public class MainTeleOp extends OpMode {
     packet.put("Step size", stepSize);
     packet.put("Step size RPM", stepSize * (60.0/28));
 
-    telemetry.addLine("Pinpoint State (Press Right stick to reset the pinpoint)");
-    telemetry.addData("  X", follower.localizer.state().pose().x());
-    telemetry.addData("  Y", follower.localizer.state().pose().y());
-    telemetry.addData("  Heading", follower.localizer.state().pose().heading());
     telemetry.addLine("Flywheel Speeds:");
     telemetry.addData("  Step size", stepSize);
     telemetry.addData("  Step size RPM", stepSize * (60.0/28));
