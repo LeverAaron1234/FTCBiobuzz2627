@@ -36,7 +36,6 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import java.util.ArrayList;
 import java.util.List;
 
-
 @Autonomous(preselectTeleOp = "MainTeleOp")
 public final class MainAuto extends OpMode {
 
@@ -189,7 +188,16 @@ public final class MainAuto extends OpMode {
                 fire(),
                 // Go to garden
                 follow(follower,
-                        path(curve(gardenSideJump, gardenSideGardenPickupInControl1, gardenSideGardenPickupInControl2, gardenSideGardenPickupIn).heading(Interpolator.piecewise().until(0.5, Interpolator.linear(gardenSideGardenPickupInSegment1Start, gardenSideGardenPickupInSegment1End)).until(1, Interpolator.constant(gardenSideGardenPickupInSegment2Heading))), /*grab corner*/line(gardenSideGardenPickupIn, poseFactory.of(18, 25, 270)).heading(Interpolator.constant(poseFactory.of(18, 25, 270))))
+                        path(
+                                curve(gardenSideJump,
+                                    gardenSideGardenPickupInControl1,
+                                    gardenSideGardenPickupInControl2,
+                                    gardenSideGardenPickupIn).heading(Interpolator.piecewise().until(0.5,
+                                Interpolator.linear(gardenSideGardenPickupInSegment1Start,
+                                        gardenSideGardenPickupInSegment1End)).until(1,
+                                Interpolator.constant(gardenSideGardenPickupInSegment2Heading))),
+                                /*grab corner*/line(gardenSideGardenPickupIn,
+                                        poseFactory.of(18, 25, 270)).heading(Interpolator.constant(poseFactory.of(18, 25, 270))))
                                 .with(
                                         Constants.foresightConfig.maxPathSpeed.at(0.75), // Slow down
                                         Constants.foresightConfig.parametricTConstraint.at(0.05)
@@ -237,7 +245,7 @@ public final class MainAuto extends OpMode {
     private final Pose gardenSideDoAllPath7Control1 = poseFactory.of(29.4966, 28.4831, 0);
 
     public Path gardenSideDoAll() {
-        return path(line(gardenSideDoAllStart, gardenSideDoAllPath0).linear(gardenSideDoAllStart, gardenSideDoAllPath0), curve(gardenSideDoAllPath0, gardenSideDoAllPath1Control1, gardenSideDoAllPath1Control2, gardenSideDoAllPath1).heading(Interpolator.piecewise().until(0.5, Interpolator.linear(gardenSideDoAllPath1Segment1Start, gardenSideDoAllPath1Segment1End)).until(1, Interpolator.constant(gardenSideDoAllPath1Segment2Heading))), curve(gardenSideDoAllPath1, gardenSideDoAllPath2Control1, gardenSideDoAllPath2).linear(gardenSideDoAllPath1, gardenSideDoAllPath2), line(gardenSideDoAllPath2, gardenSideDoAllPath3).heading(Interpolator.piecewise().until(0.25, Interpolator.linear(gardenSideDoAllPath3Segment1Start, gardenSideDoAllPath3Segment1End)).until(1, Interpolator.constant(gardenSideDoAllPath3Segment2Heading))), line(gardenSideDoAllPath3, gardenSideDoAllPath4).heading(Interpolator.piecewise().until(0.75, Interpolator.constant(gardenSideDoAllPath4Segment1Heading)).until(1, Interpolator.linear(gardenSideDoAllPath4Segment2Start, gardenSideDoAllPath4Segment2End))), curve(gardenSideDoAllPath4, gardenSideDoAllPath5Control1, gardenSideDoAllPath5Control2, gardenSideDoAllPath5).linear(gardenSideDoAllPath4, gardenSideDoAllPath5), line(gardenSideDoAllPath5, gardenSideDoAllPath6).linear(gardenSideDoAllPath5, gardenSideDoAllPath6), curve(gardenSideDoAllPath6, gardenSideDoAllPath7Control1, gardenSideDoAllPath7).linear(gardenSideDoAllPath6, gardenSideDoAllPath7));
+        return null;
     }
 
     /// ParkSide Auto Method
