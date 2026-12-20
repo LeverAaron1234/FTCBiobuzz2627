@@ -199,10 +199,11 @@ public class MainTeleOp extends OpMode {
 
   @Override
   public void start() {
-    if (RobotPose.lastRobotPose == null) {
-      follower.setPose(new Pose(0,0));
-    } else {
+    if (RobotPose.updated) {
       follower.setPose(RobotPose.lastRobotPose);
+      RobotPose.updated = false;
+    } else {
+      follower.setPose(new Pose(7.5,113));
     }
     follower.update();
     runtime.reset();
@@ -276,6 +277,17 @@ public class MainTeleOp extends OpMode {
       }
     }
 
+
+    if (gamepad1.x) {
+      follower.hold(follower.pose().withHeading((follower.pose().y() <= 72)? Math.toRadians(300) : Math.toRadians(60)));
+    }
+    if (gamepad1.a) {
+      follower.hold(follower.pose().withHeading((follower.pose().y() <= 72)? Math.toRadians(270) : Math.toRadians(90)));
+    }
+    if (gamepad1.b) {
+      follower.hold(follower.pose().withHeading((follower.pose().y() <= 72)? Math.toRadians(240) : Math.toRadians(120)));
+    }
+
     if (gamepad1.yWasPressed()) {
       if (!pusher_out) {// If the pusher is in, put it out
       //flower_pusher.setPosition(PUSHER_OUT);
@@ -284,12 +296,12 @@ public class MainTeleOp extends OpMode {
       }
     }
 
-    if (gamepad1.aWasPressed()) {
+    /*if (gamepad1.aWasPressed()) {
       pinpoint.resetPosAndIMU();
     }
     if (gamepad1.bWasPressed()) {
       pinpoint.recalibrateIMU();
-    }
+    }*/
 
     // NOTE: Best launcher velocity is ~3000 RPM
     if (gamepad1.dpadUpWasPressed()) {

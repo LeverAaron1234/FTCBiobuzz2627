@@ -404,6 +404,7 @@ public final class MainAuto extends OpMode {
     @Override
     public void stop() {
         RobotPose.lastRobotPose = follower.pose();
+        RobotPose.updated = true;
     }
 
 }
