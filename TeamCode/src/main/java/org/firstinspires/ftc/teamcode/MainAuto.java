@@ -9,6 +9,7 @@ import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.pedro.PedroCommands.hold;
 
 import com.acmerobotics.dashboard.FtcDashboard;
+import com.pedropathing.api.Paths;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Vector2D;
@@ -86,8 +87,8 @@ public final class MainAuto extends OpMode {
 
     /// Autos enum for selecting auto.
     public enum Autos {
-        GardenSide ("Right side, near the garden. Assumed to be working with a robot that is running ParkSide."),
-        ParkSide ("Left side, near the parking zone. Assumed to be working with a robot that is running GardenSide"),
+        GardenSide ("Right side, near da garden. Assumed to be working with a robot that is running ParkSide."),
+        ParkSide ("Left side, near da parking zone. Assumed to be working with a robot that is running GardenSide"),
         GardenSideDoAll ("Similar start to GardenSide, meant for a teammate that ONLY can park"),
         Test ("Testing, testing 123...");
 
@@ -139,7 +140,7 @@ public final class MainAuto extends OpMode {
     private final Pose gardenSidePark = poseFactory.of(15, 94.8573, 0);
     private final Pose gardenSideParkControl1 = poseFactory.of(26.8427, 41.9079, 0);
 
-    public Command fire() {
+    public Command fire() {// TODO: Add an optional variable (defaulted to 4) that will allow da user to input a certain firing time
         return Command.build()
             .setStart(() -> {
                 fireTime.reset();
@@ -178,6 +179,15 @@ public final class MainAuto extends OpMode {
 //                pollenStopper.setPosition(1.0);
 //            }
 //        ).requiring(pollenShooter);
+    }
+    
+    public Command stop_all() {
+        return instant(() -> {
+            intake.setPower(0.0);
+            sorter.setPower(0.0);
+            pollenShooter.setVelocity(0.0);
+            pollenStopper.setPosition(1.0);
+        });
     }
 
     public Command gardenSideAuto() {
@@ -219,33 +229,33 @@ public final class MainAuto extends OpMode {
     }
 
     /// GardenSide Auto, but we do everything (requires max 2sec pickup from flowers, and 1.5sec firing)
-    private final Pose gardenSideDoAllStart = poseFactory.of(57, 10, 90);
-    private final Pose gardenSideDoAllPath0 = poseFactory.of(57, 10.1, 90);
-    private final Pose gardenSideDoAllPath1 = poseFactory.of(8.9348, 9.8326, 180);
-    private final Pose gardenSideDoAllPath1Control1 = poseFactory.of(56.4416, 18.2438, 0);
-    private final Pose gardenSideDoAllPath1Control2 = poseFactory.of(50.1652, 9.0449, 0);
-    private final Pose gardenSideDoAllPath1Segment1Start = poseFactory.of(8.9348, 9.8326, 90);
-    private final Pose gardenSideDoAllPath1Segment1End = poseFactory.of(8.9348, 9.8326, 180);
-    private final Pose gardenSideDoAllPath1Segment2Heading = poseFactory.of(8.9348, 9.8326, 180);
-    private final Pose gardenSideDoAllPath2 = poseFactory.of(57.2067, 120.1764, 270);
-    private final Pose gardenSideDoAllPath2Control1 = poseFactory.of(33.409, 123.1708, 0);
-    private final Pose gardenSideDoAllPath3 = poseFactory.of(47.1798, 128.0933, 90);
-    private final Pose gardenSideDoAllPath3Segment1Start = poseFactory.of(47.1798, 128.0933, 270);
-    private final Pose gardenSideDoAllPath3Segment1End = poseFactory.of(47.1798, 128.0933, 90);
-    private final Pose gardenSideDoAllPath3Segment2Heading = poseFactory.of(47.1798, 128.0933, 90);
-    private final Pose gardenSideDoAllPath4 = poseFactory.of(57.8337, 119.1618, 270);
-    private final Pose gardenSideDoAllPath4Segment1Heading = poseFactory.of(57.8337, 119.1618, 90);
-    private final Pose gardenSideDoAllPath4Segment2Start = poseFactory.of(57.8337, 119.1618, 90);
-    private final Pose gardenSideDoAllPath4Segment2End = poseFactory.of(57.8337, 119.1618, 270);
-    private final Pose gardenSideDoAllPath5 = poseFactory.of(13.2202, 47.5798, 180);
-    private final Pose gardenSideDoAllPath5Control1 = poseFactory.of(21.6494, 103.609, 0);
-    private final Pose gardenSideDoAllPath5Control2 = poseFactory.of(30.9303, 50.0876, 0);
-    private final Pose gardenSideDoAllPath6 = poseFactory.of(58.1101, 9.5202, 90);
-    private final Pose gardenSideDoAllPath7 = poseFactory.of(11.2112, 93.927, 90);
-    private final Pose gardenSideDoAllPath7Control1 = poseFactory.of(29.4966, 28.4831, 0);
+    private final Pose start = poseFactory.of(56, 10, 270);
+    private final Pose wallextrude = poseFactory.of(56, 15, 270);
+    private final Pose gardenpickupStart = poseFactory.of(56, 15, 270);
+    private final Pose gardenpickup = poseFactory.of(11, 10, -94);
+    private final Pose gardenfireStart = poseFactory.of(11, 10, -94);
+    private final Pose gardenfire = poseFactory.of(56, 15, 270);
 
-    public Path gardenSideDoAll() {
-        return null;
+    public Path wallextrude() {
+        return Paths.line(start, wallextrude).linear(start, wallextrude);
+    }
+    public Path gardenpickup() {
+        return Paths.line(gardenpickupStart, gardenpickup).linear(gardenpickupStart, gardenpickup);
+    }
+    public Path gardenfire() {
+        return Paths.line(gardenfireStart, gardenfire).linear(gardenfireStart, gardenfire);
+    }
+    public Command gardenSideDoAllAuto() {
+        return sequential(
+            init_fire(),
+            follow(follower, wallextrude()), // Get off da wall
+            fire(),// Shoot da balls
+            instant(() -> {intake.setPower(1.0);}),
+            follow(follower, gardenpickup()), // Go to da garden
+            waitMs(500), // You are eating balls
+            follow(follower, gardenfire()), // Stop eating balls
+            fire() //Shoot da OTHER balls
+        );
     }
 
     /// ParkSide Auto Method
@@ -265,12 +275,7 @@ public final class MainAuto extends OpMode {
             waitMs(7000),
             fire(),
             follow(follower, curve(parkSideWait, parkSideParkControl1, parkSidePark).linear(parkSideWait, parkSidePark)),
-            instant(() -> {
-                intake.setPower(0.0);
-                sorter.setPower(0.0);
-                pollenShooter.setVelocity(0.0);
-                pollenStopper.setPosition(1.0);
-            }),
+            stop_all(),
             hold(follower, parkSidePark)
         );
         //return path(/*wait*/, curve(parkSideWait, parkSidePickupInControl1, parkSidePickupIn).linear(parkSideWait, parkSidePickupIn), curve(parkSidePickupIn, parkSidePickupOutControl1, parkSidePickupOut).linear(parkSidePickupIn, parkSidePickupOut), );
@@ -321,6 +326,7 @@ public final class MainAuto extends OpMode {
         ArrayList<Command> paths = new ArrayList<>();
         starts.add(gardenSideStart);paths.add(gardenSideAuto());
         starts.add(parkSideStart);paths.add(parkSideAuto());
+        starts.add(gardenSideStart);paths.add(gardenSideDoAllAuto());
         //starts.add(gardenSideDoAllStart);paths.add(gardenSideDoAll());
         //starts.add(poseFactory.of(0,0,0));paths.add(path(line(poseFactory.of(0,0,0), poseFactory.of(0,10,0)).linear(poseFactory.of(0,0,0),poseFactory.of(0,10,0))));
         for (int i = 0; i < Math.min(Math.min(Autos.values().length, starts.size()), paths.size()); i++) {
@@ -337,7 +343,7 @@ public final class MainAuto extends OpMode {
         // User input to choose auto
         switch (configState) {
             case SelectAuto:
-                // if 'A' is pressed, they have selected the auto, nothing else is required here.
+                // if 'A' is pressed, they have selected da auto, nothing else is required here.
                 if (gamepad1.aWasPressed()) {
                     chosenAuto = Autos.values()[cursorPos];
                     configState = ConfigState.ReadyToRun;
@@ -350,7 +356,7 @@ public final class MainAuto extends OpMode {
                 if (gamepad1.dpadDownWasPressed()) {
                     cursorPos++;
                 }
-                // clamp the cursor between 0 and the index of the last auto. (aka length-1, bc it starts at 0)
+                // clamp da cursor between 0 and da index of da last auto. (aka length-1, bc it starts at 0)
                 cursorPos = Math.min(Math.max(0, cursorPos), Autos.values().length - 1);
 
                 telemetry.addLine("Select an auto: (DPAD to move, A to select)");
