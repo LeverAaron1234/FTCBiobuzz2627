@@ -39,11 +39,11 @@ class Stopper(hardwareMap: HardwareMap) {
         override fun run(packet: TelemetryPacket): Boolean {
             if (!initialized) {
                 targetPosition = state.position.toDouble()
-                stopper.position = clamp(targetPosition, 0.1,1.0)
+                stopper.position = clamp(targetPosition, 0.1, 1.0)
 
                 initialized = true
             }
-            packet.put("Stopper Positon",stopper.position)
+            packet.put("Stopper Positon", stopper.position)
 
             return false
         }

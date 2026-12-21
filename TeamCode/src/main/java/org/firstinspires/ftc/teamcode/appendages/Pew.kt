@@ -19,10 +19,7 @@ class Pew(hardwareMap: HardwareMap) {
     private val pew = hardwareMap.get(DcMotorEx::class.java, "pew")
 
 
-
-
     var targetPosition = 0.0
-
 
 
     inner class SetState(private val state: PewPos) : Action {

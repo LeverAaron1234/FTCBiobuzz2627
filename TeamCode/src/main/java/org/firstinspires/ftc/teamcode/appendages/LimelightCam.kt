@@ -90,8 +90,7 @@ class LimelightCam(hardwareMap: HardwareMap) {
 
     fun update(): Action = SetState(pipeline)
 
-    fun update_thread(): LLResult
-    {
+    fun update_thread(): LLResult {
         if (!thread_initilize) {
             camq.pipelineSwitch(pipeline.pipe)
             thread_initilize = true

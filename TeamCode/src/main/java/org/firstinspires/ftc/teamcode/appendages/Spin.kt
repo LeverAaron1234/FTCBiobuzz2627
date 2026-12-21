@@ -14,8 +14,6 @@ import org.firstinspires.ftc.teamcode.MecanumDrive
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
-import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.sign
 import kotlin.math.sin
 
@@ -37,7 +35,7 @@ class Spin(hardwareMap: HardwareMap) {
     private val spin = hardwareMap.get(CRServo::class.java, "spin")
     private val encoder = hardwareMap.get(DcMotor::class.java, "intake")
     private val encoderOffset = 125
-    private val RADIANS_TO_DEGREES = 180/Math.PI
+    private val RADIANS_TO_DEGREES = 180 / Math.PI
     private var kP = DriveConstants.spinP
     private var kI = DriveConstants.spinI
     private var kD = DriveConstants.spinD
@@ -100,7 +98,10 @@ class Spin(hardwareMap: HardwareMap) {
         encoder.mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER
     }
 
-    private fun getTurretOffset(isRedGoal: Boolean, encoderDegrees: Double): Double {
+    private fun getTurretOffset(
+        isRedGoal: Boolean,
+        encoderDegrees: Double
+    ): Double {
         return 0.00;
         return if (isRedGoal) {
             if (encoderDegrees < -180) 0.0
@@ -117,18 +118,27 @@ class Spin(hardwareMap: HardwareMap) {
      * @param isRedGoal A flag to change the target goal
      * @param turretOffset The offset of the
      * */
-    fun odomUpdate(drive: MecanumDrive, isRedGoal: Boolean, turretOffset:Int, leftPressed: Boolean, rightPressed: Boolean, lock: Boolean): MutableList<Double?> {
+    fun odomUpdate(
+        drive: MecanumDrive,
+        isRedGoal: Boolean,
+        turretOffset: Int,
+        leftPressed: Boolean,
+        rightPressed: Boolean,
+        lock: Boolean
+    ): MutableList<Double?> {
         switched = true
         //val ticksPerDegree = 66.928104575163  // this is correct, putting math in so easier to understand
-        val ticksPerDegree = 8192.0 * (150.0 / 51.0) / 360.0  //51 teeth, 150 teeth (turret) /360 degrees * tpi
-        val targetX = if (isRedGoal) -57.0 else -72.0     //Why is the goal in a different position, is this the problem or a symptom
+        val ticksPerDegree =
+            8192.0 * (150.0 / 51.0) / 360.0  //51 teeth, 150 teeth (turret) /360 degrees * tpi
+        val targetX =
+            if (isRedGoal) -57.0 else -72.0     //Why is the goal in a different position, is this the problem or a symptom
         val targetY = if (isRedGoal) 69.0 else -72.0
         val returnList: MutableList<Double?> = ArrayList()
 
 //      Field heading as a complex number
         val realAng = drive.localizer.pose.heading.real
         val imagAng = drive.localizer.pose.heading.imag
-        var currentHeading = atan2(imagAng,realAng)
+        var currentHeading = atan2(imagAng, realAng)
 //      Make the currentHeading go from -180 to 180, to 0 to 360 (Will make everything else not work as intended.)
 //        currentHeading = if (currentHeading<0) currentHeading + 2*Math.PI else currentHeading
 
@@ -137,11 +147,16 @@ class Spin(hardwareMap: HardwareMap) {
 //        val posX = drive.localizer.pose.position.x + (1.74 * sin(currentHeading*(1/RADIANS_TO_DEGREES)))
 //        val posY = drive.localizer.pose.position.y + (-1.74 * cos(currentHeading*(1/RADIANS_TO_DEGREES)))
         val turretRadius = 1.74
-        val posX = drive.localizer.pose.position.x + (turretRadius * sin(currentHeading))
-        val posY = drive.localizer.pose.position.y + (if (isRedGoal) -turretRadius else turretRadius) * cos(currentHeading)
+        val posX =
+            drive.localizer.pose.position.x + (turretRadius * sin(currentHeading))
+        val posY =
+            drive.localizer.pose.position.y + (if (isRedGoal) -turretRadius else turretRadius) * cos(
+                currentHeading
+            )
 
 //      encoder pos in degrees + current heading
-        val currentAngle = ((-encoder.currentPosition) / ticksPerDegree - encoderOffset) + (currentHeading*RADIANS_TO_DEGREES) + (turretOffset)
+        val currentAngle =
+            ((-encoder.currentPosition) / ticksPerDegree - encoderOffset) + (currentHeading * RADIANS_TO_DEGREES) + (turretOffset)
 
 
 //      Angle of current position (robot) to target (goal)
@@ -149,12 +164,17 @@ class Spin(hardwareMap: HardwareMap) {
         val targetYdiff = (targetY - posY)
 
         val encoderDegrees = encoder.currentPosition / ticksPerDegree
-        val targetHeading = atan2(-targetYdiff, -targetXdiff) + Math.toRadians(getTurretOffset(isRedGoal, encoderDegrees))
+        val targetHeading = atan2(-targetYdiff, -targetXdiff) + Math.toRadians(
+            getTurretOffset(
+                isRedGoal,
+                encoderDegrees
+            )
+        )
         // LEVI HARD TO READ val targetHeading = atan2(-targetYdiff,-targetXdiff) + (Math.PI/180 * (if (isRedGoal) (if (encoder.currentPosition/ticksPerDegree < -180) 0 else -4 + if (encoder.currentPosition/ticksPerDegree > -50) -2 else 0) else ((if (encoder.currentPosition/ticksPerDegree < -180) 10 else 0) + if (encoder.currentPosition/ticksPerDegree > -50) 5 /* <- Causes problems */ else 0)))
         // if (encoder.currentPosition/ticksPerDegree < -180) 10 else 0 works on blue
         // if (encoder.currentPosition/ticksPerDegree > -50) -2 else 0 works on red
         // if (isRedGoal) (if (encoder.currentPosition/ticksPerDegree < -180) 10 else 0 + if (encoder.currentPosition/ticksPerDegree > -50) -2 else 0) else (if (encoder.currentPosition/ticksPerDegree < -180) 10 else 0 + if (encoder.currentPosition/ticksPerDegree > -50) 0 else 0)
-        val targetAngle = (targetHeading)*RADIANS_TO_DEGREES
+        val targetAngle = (targetHeading) * RADIANS_TO_DEGREES
 
         if (leftPressed) {
             j += 1
@@ -188,9 +208,9 @@ class Spin(hardwareMap: HardwareMap) {
             returnList.add(targetX)
             returnList.add(targetY)
             //returnList.add(encoder.currentPosition/ticksPerDegree)
-            returnList.add(encoder.currentPosition/1.0)
+            returnList.add(encoder.currentPosition / 1.0)
             returnList.add(currentAngle)
-            returnList.add(currentHeading*RADIANS_TO_DEGREES)
+            returnList.add(currentHeading * RADIANS_TO_DEGREES)
             returnList.add(targetAngle)
             returnList.add(spin.power)
             return returnList
@@ -202,12 +222,16 @@ class Spin(hardwareMap: HardwareMap) {
         kP = DriveConstants.spinP
         kI = DriveConstants.spinI
         val kD = DriveConstants.spinD
-        val kS = DriveConstants.spinFF            // static/breakaway FF (was kF)
+        val kS =
+            DriveConstants.spinFF            // static/breakaway FF (was kF)
 
 // Tunables (good candidates to move into DriveConstants for live tuning)
-        val deadband = 0.5                        // deg: inside this we just hold
-        val iZone = 6.0                           // deg: only integrate when close
-        val iTermLimit = 0.15                     // max power the I term may add
+        val deadband =
+            0.5                        // deg: inside this we just hold
+        val iZone =
+            6.0                           // deg: only integrate when close
+        val iTermLimit =
+            0.15                     // max power the I term may add
         val maxPower = 0.85
 
         val deltaTime = timer.seconds()
@@ -228,7 +252,8 @@ class Spin(hardwareMap: HardwareMap) {
 
 // --- I with anti-windup: only integrate near target, freeze it while the
 //     output is saturated, and dump it entirely on a big move. ---
-        val saturated = abs(power) >= maxPower    // 'power' holds last loop's output
+        val saturated =
+            abs(power) >= maxPower    // 'power' holds last loop's output
         if (abs(error) >= iZone) {
             kIgain = 0.0
         } else if (!saturated) {
@@ -267,8 +292,8 @@ class Spin(hardwareMap: HardwareMap) {
         returnList.add(posY)
         returnList.add(targetX)
         returnList.add(targetY)
-        returnList.add(encoder.currentPosition/ticksPerDegree)
-        returnList.add(currentHeading*RADIANS_TO_DEGREES)
+        returnList.add(encoder.currentPosition / ticksPerDegree)
+        returnList.add(currentHeading * RADIANS_TO_DEGREES)
         returnList.add(currentAngle)
         returnList.add(targetAngle)
         returnList.add(spin.power)
@@ -277,7 +302,12 @@ class Spin(hardwareMap: HardwareMap) {
 
     }
 
-    fun camUpdate(result: LLResult, leftPressed: Boolean, rightPressed: Boolean, lock: Boolean): MutableList<Double?> {
+    fun camUpdate(
+        result: LLResult,
+        leftPressed: Boolean,
+        rightPressed: Boolean,
+        lock: Boolean
+    ): MutableList<Double?> {
         kP = DriveConstants.camSpinP
         kI = DriveConstants.camSpinI
         kD = DriveConstants.camSpinD
@@ -322,7 +352,9 @@ class Spin(hardwareMap: HardwareMap) {
         if (!switched) {
             i = 0.0
         } else {
-            if (i > 0.1) {switched = false}
+            if (i > 0.1) {
+                switched = false
+            }
             i += deltaTime
         }
 

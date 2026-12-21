@@ -31,11 +31,11 @@ class Angle(hardwareMap: HardwareMap) {
         override fun run(packet: TelemetryPacket): Boolean {
             if (!initialized) {
                 targetPosition = state
-                angle.position = clamp(targetPosition, 0.0,1.0)
+                angle.position = clamp(targetPosition, 0.0, 1.0)
 
                 initialized = true
             }
-            packet.put("Angle Positon",angle.position)
+            packet.put("Angle Positon", angle.position)
 
             return false
         }
@@ -49,6 +49,6 @@ class Angle(hardwareMap: HardwareMap) {
     fun far(): Action = SetState(0.48)
     fun middle(): Action = SetState(0.22)
     fun close(): Action = SetState(0.0)
-    fun varangle(ang:Double): Action = SetState(ang)
+    fun varangle(ang: Double): Action = SetState(ang)
 
 }
