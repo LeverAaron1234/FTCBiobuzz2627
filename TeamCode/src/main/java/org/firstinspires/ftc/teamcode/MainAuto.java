@@ -88,9 +88,10 @@ public final class MainAuto extends OpMode {
 	
 	/// Autos enum for selecting auto.
 	public enum Autos {
-		GardenSide("Right side, near da garden. Assumed to be working with a " +
-			"robot that is running ParkSide."), ParkSide("Left side, near da " +
-			"parking zone. Assumed to be working with a robot that is running " +
+		GardenSide("Right side, near the garden. Assumed to be working with a" +
+			" robot that is running ParkSide."), ParkSide("Left side, near " +
+			"the" +
+			" parking zone. Assumed to be working with a robot that is running " +
 			"GardenSide"), GardenSideDoAll("Similar start to GardenSide, meant" +
 			" for a teammate that ONLY can park"), Test("Testing, testing 123." +
 			"..");
