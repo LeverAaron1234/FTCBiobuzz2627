@@ -161,7 +161,7 @@ public final class MainAuto extends OpMode {
 		41.9079, 0);
 	
 	public Command fire () {// TODO: Add an optional variable (defaulted to 4)
-		// that will allow da user to input a certain firing time
+		// that will allow the user to input a certain firing time
 		return Command.build().setStart(()->{
 			fireTime.reset();
 		}).setExecute(()->{
@@ -249,14 +249,14 @@ public final class MainAuto extends OpMode {
 	
 	public Command gardenSideDoAllAuto () {
 		return sequential(init_fire(), follow(follower, wallextrude()), // Get
-			// off da wall
-			fire(),// Shoot da balls
+			// off the wall
+			fire(),// Shoot the balls
 			instant(()->{
 				intake.setPower(1.0);
-			}), follow(follower, gardenpickup()), // Go to da garden
+			}), follow(follower, gardenpickup()), // Go to the garden
 			waitMs(500), // You are eating balls
 			follow(follower, gardenfire()), // Stop eating balls
-			fire() //Shoot da OTHER balls
+			fire() //Shoot the OTHER balls
 		);
 	}
 	
@@ -356,7 +356,7 @@ public final class MainAuto extends OpMode {
 		// User input to choose auto
 		switch (configState) {
 			case SelectAuto:
-				// if 'A' is pressed, they have selected da auto, nothing else
+				// if 'A' is pressed, they have selected the auto, nothing else
 				// is required here.
 				if (gamepad1.aWasPressed()) {
 					chosenAuto = Autos.values()[cursorPos];
@@ -370,7 +370,7 @@ public final class MainAuto extends OpMode {
 				if (gamepad1.dpadDownWasPressed()) {
 					cursorPos++;
 				}
-				// clamp da cursor between 0 and da index of da last auto.
+				// clamp the cursor between 0 and the index of the last auto.
 				// (aka length-1, bc it starts at 0)
 				cursorPos = Math.min(Math.max(0, cursorPos),
 					Autos.values().length - 1);
