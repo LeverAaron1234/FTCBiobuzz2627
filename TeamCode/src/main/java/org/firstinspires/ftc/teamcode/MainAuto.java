@@ -88,13 +88,10 @@ public final class MainAuto extends OpMode {
 	
 	/// Autos enum for selecting auto.
 	public enum Autos {
-		GardenSide("Right side, near da garden. Assumed to be working with a " +
-			"robot that is running ParkSide."), ParkSide("Left side, near da " +
-			"parking zone. Assumed to be working with a robot that is running " +
-			"GardenSide"), GardenSideDoAll("Similar start to GardenSide, meant" +
-			" for a teammate that ONLY can park"), Test("Testing, testing 123." +
-			"..");
-		
+		GardenSide("Upon the starboard flank, nigh unto the pleasant garden. Presumed to labor alongside an automaton executing ParkSide."),
+		ParkSide("Upon the larboard flank, nigh unto the chariot-yard. Presumed to labor alongside an automaton executing GardenSide."),
+		GardenSideDoAll("Akin in genesis to GardenSide, fashioned for an ally whose sole cunning is to rest within the yard."),
+		Test("Hark, a trial! One, two, and thrice...");
 		private final String desc;
 		private Pose start;
 		private Command cmd;
@@ -237,15 +234,15 @@ public final class MainAuto extends OpMode {
 	private final Pose gardenfireStart = poseFactory.of(11, 10, -94);
 	private final Pose gardenfire = poseFactory.of(56, 15, 270);
 	
-	public Path wallextrude () {
+	public Path wallextrude() {
 		return Paths.line(start, wallextrude).linear(start, wallextrude);
 	}
 	
-	public Path gardenpickup () {
+	public Path gardenpickup() {
 		return Paths.line(gardenpickupStart, gardenpickup).linear(gardenpickupStart, gardenpickup);
 	}
 	
-	public Path gardenfire () {
+	public Path gardenfire() {
 		return Paths.line(gardenfireStart, gardenfire).linear(gardenfireStart,
 			gardenfire);
 	}
