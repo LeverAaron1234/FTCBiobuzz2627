@@ -87,9 +87,9 @@ public final class MainAuto extends OpMode {
 
     /// Autos enum for selecting auto.
     public enum Autos {
-        GardenSide ("Right side, near da garden. Assumed to be working with a robot that is running ParkSide."),
-        ParkSide ("Left side, near da parking zone. Assumed to be working with a robot that is running GardenSide"),
-        GardenSideDoAll ("Similar start to GardenSide, meant for a teammate that ONLY can park"),
+        GardenSide ("Upon the starboard flank, nigh unto the fair garden. Tis presumed to labor in concert with a fellow automaton executing ParkSide."), // Right side, near da garden. Assumed to be working with a robot that is running ParkSide.
+        ParkSide ("Upon the larboard flank, nigh unto the chariot-resting zone. Tis presumed to labor in concert with a fellow automaton executing GardenSide."), //Left side, near da parking zone. Assumed to be working with a robot that is running GardenSide
+        GardenSideDoAll (" A commencement akin to GardenSide, fashioned for an ally whose sole virtue is to rest within the parking zone."), //Similar start to GardenSide, meant for a teammate that ONLY can park
         Test ("Testing, testing 123...");
 
         private final String desc;
@@ -234,7 +234,7 @@ public final class MainAuto extends OpMode {
     private final Pose gardenpickupStart = poseFactory.of(56, 15, 270);
     private final Pose gardenpickup = poseFactory.of(11, 10, -94);
     private final Pose gardenfireStart = poseFactory.of(11, 10, -94);
-    private final Pose gardenfire = poseFactory.of(56, 15, 270);
+    private final Pose gardenfire = poseFactory.of(60, 130, -270);
 
     public Path wallextrude() {
         return Paths.line(start, wallextrude).linear(start, wallextrude);
@@ -248,13 +248,13 @@ public final class MainAuto extends OpMode {
     public Command gardenSideDoAllAuto() {
         return sequential(
             init_fire(),
-            follow(follower, wallextrude()), // Get off da wall
+            follow(follower, wallextrude()), // Get off de wall
             fire(),// Shoot da balls
             instant(() -> {intake.setPower(1.0);}),
             follow(follower, gardenpickup()), // Go to da garden
             waitMs(500), // You are eating balls
             follow(follower, gardenfire()), // Stop eating balls
-            fire() //Shoot da OTHER balls
+            fire() //Shoot de OTHER balls
         );
     }
 
