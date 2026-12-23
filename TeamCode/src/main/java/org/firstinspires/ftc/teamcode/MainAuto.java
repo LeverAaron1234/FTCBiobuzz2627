@@ -250,12 +250,14 @@ public final class MainAuto extends OpMode {
 	}
 	
 	public Command gardenSideDoAllAuto() {
-		return sequential(init_fire(), follow(follower, wallextrude()), // Get
-			// off the wall
+		return sequential(
+			init_fire(),
+			follow(follower, wallextrude()), // Get off the wall
 			fire(),// Shoot the balls
 			instant(()->{
 				intake.setPower(1.0);
-			}), follow(follower, gardenpickup()), // Go to the garden
+			}),
+			follow(follower, gardenpickup()), // Go to the garden
 			waitMs(500), // You are eating balls
 			follow(follower, gardenfire()), // Stop eating balls
 			fire() //Shoot the OTHER balls
