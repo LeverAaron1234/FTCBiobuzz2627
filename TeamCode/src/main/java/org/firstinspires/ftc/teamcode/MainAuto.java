@@ -11,6 +11,8 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import static com.pedropathing.ivy.pedro.PedroCommands.hold;
 
+import androidx.annotation.Nullable;
+
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
@@ -104,7 +106,7 @@ public final class MainAuto extends OpMode {
 			start = pose;
 		}
 		
-		public Pose getStart () {
+		public Pose getStart() {
 			return start;
 		}
 		
@@ -112,7 +114,7 @@ public final class MainAuto extends OpMode {
 			cmd = p;
 		}
 		
-		public Command getCommand () {
+		public Command getCommand() {
 			return cmd;
 		}
 		
@@ -160,7 +162,7 @@ public final class MainAuto extends OpMode {
 	private final Pose gardenSideParkControl1 = poseFactory.of(26.8427,
 		41.9079, 0);
 	
-	public Command fire () {// TODO: Add an optional variable (defaulted to 4)
+	public Command fire(float... wait) {
 		// that will allow the user to input a certain firing time
 		return Command.build().setStart(()->{
 			fireTime.reset();
@@ -170,14 +172,14 @@ public final class MainAuto extends OpMode {
 				sorter.setPower(1.0);
 				pollenStopper.setPosition(0.0);
 			}
-		}).setDone(()->fireTime.time() > 4).setEnd((cond)->{
+		}).setDone(()->fireTime.time() > ((wait.length > 0)? wait[0]: 4)).setEnd((cond)->{
 			sorter.setPower(0.0);
 			pollenStopper.setPosition(1.0);
 			fireTime.reset();
 		}).requiring(pollenShooter).requiring(intake).requiring(sorter).requiring(pollenStopper);
 	}
 	
-	public Command init_fire () {
+	public Command init_fire() {
 		return Command.build().setStart(()->{
 			pollenShooter.setVelocity(3100.0 * (28.0 / 60));
 			pollenStopper.setPosition(1.0);
@@ -190,7 +192,7 @@ public final class MainAuto extends OpMode {
 		//        ).requiring(pollenShooter);
 	}
 	
-	public Command stop_all () {
+	public Command stop_all() {
 		return instant(()->{
 			intake.setPower(0.0);
 			sorter.setPower(0.0);
@@ -199,7 +201,7 @@ public final class MainAuto extends OpMode {
 		});
 	}
 	
-	public Command gardenSideAuto () {
+	public Command gardenSideAuto() {
 		return sequential(init_fire(), follow(follower, line(gardenSideStart,
 				gardenSideJump).constant(gardenSideJump)), waitMs(4000),
 			fire(),
@@ -247,13 +249,15 @@ public final class MainAuto extends OpMode {
 			gardenfire);
 	}
 	
-	public Command gardenSideDoAllAuto () {
-		return sequential(init_fire(), follow(follower, wallextrude()), // Get
-			// off the wall
+	public Command gardenSideDoAllAuto() {
+		return sequential(
+			init_fire(),
+			follow(follower, wallextrude()), // Get off the wall
 			fire(),// Shoot the balls
 			instant(()->{
 				intake.setPower(1.0);
-			}), follow(follower, gardenpickup()), // Go to the garden
+			}),
+			follow(follower, gardenpickup()), // Go to the garden
 			waitMs(500), // You are eating balls
 			follow(follower, gardenfire()), // Stop eating balls
 			fire() //Shoot the OTHER balls
@@ -274,7 +278,7 @@ public final class MainAuto extends OpMode {
 	private final Pose parkSideParkControl1 = poseFactory.of(66.2539, 115.9034
 		, 0);
 	
-	public Command parkSideAuto () { // Only use w/ teammate that is decent on
+	public Command parkSideAuto() { // Only use w/ teammate that is decent on
 		// gardenSide
 		return sequential(init_fire(), follow(follower,
 			path(line(parkSideStart, parkSideWait).linear(parkSideStart,
@@ -288,7 +292,7 @@ public final class MainAuto extends OpMode {
 	
 	
 	@Override
-	public void init () {
+	public void init() {
 		
 		follower = Constants.create(hardwareMap);
 		
@@ -351,7 +355,7 @@ public final class MainAuto extends OpMode {
 	}
 	
 	@Override
-	public void init_loop () {
+	public void init_loop() {
 		
 		// User input to choose auto
 		switch (configState) {
@@ -391,7 +395,7 @@ public final class MainAuto extends OpMode {
 	}
 	
 	@Override
-	public void start () {
+	public void start() {
 		
 		if (chosenAuto == null) {
 			chosenAuto = Autos.values()[cursorPos];
@@ -404,7 +408,7 @@ public final class MainAuto extends OpMode {
 	}
 	
 	@Override
-	public void loop () {
+	public void loop() {
 		for (LynxModule module : allHubs) {
 			module.clearBulkCache();
 		}
@@ -426,7 +430,7 @@ public final class MainAuto extends OpMode {
 	}
 	
 	@Override
-	public void stop () {
+	public void stop() {
 		RobotPose.lastRobotPose = follower.pose();
 		RobotPose.updated = true;
 	}
