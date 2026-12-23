@@ -95,7 +95,7 @@ public class MainTeleOp extends OpMode {
 	List<Action> runningActions = new ArrayList<>();
 	
 	@Override
-	public void init () {
+	public void init() {
 		/*=======================================INITIALIZATION
 		=======================================*/
 		pollenRPMdata = new ArrayList<Double>();
@@ -208,7 +208,7 @@ public class MainTeleOp extends OpMode {
 	
 	
 	@Override
-	public void start () {
+	public void start() {
 		if (RobotPose.updated) {
 			follower.setPose(RobotPose.lastRobotPose);
 			RobotPose.updated = false;
@@ -223,7 +223,7 @@ public class MainTeleOp extends OpMode {
 	/*===================================WHILE OPMODE IS
 	RUNNING==================================*/
 	@Override
-	public void loop () {
+	public void loop() {
 		// --- INPUT ---
 		/* Input is where we bulk read all of our sensors and gamepads
 		 * DO NOT put any hardware writes or calculations here, for my sanity,
