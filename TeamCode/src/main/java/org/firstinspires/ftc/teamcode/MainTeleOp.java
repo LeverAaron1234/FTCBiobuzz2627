@@ -354,10 +354,10 @@ public class MainTeleOp extends OpMode {
 			pollenShooterVelocity -= stepSize;
 		}
 
-    /*if (gamepad1.rightStickButtonWasPressed()) {
+    if (gamepad1.rightStickButtonWasPressed()) {
       follower.localizer.reset();
       isFieldCentric = !isFieldCentric;
-    }*/
+    }
 
     /*pollenShooterVelocity =
             Math.max(
@@ -453,7 +453,9 @@ public class MainTeleOp extends OpMode {
 			nectarShooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER));
 		packet.put("Step size", stepSize);
 		packet.put("Step size RPM", stepSize * (60.0 / 28));
-		
+		telemetry.addData("Team (change with gamepad2:x/b): ", (isRedTeam)?
+			"Red" : "Blue");
+		telemetry.addLine((isFieldCentric)? "Field centric" : "Robot centric");
 		telemetry.addLine("Flywheel Speeds:");
 		telemetry.addData("  Step size", stepSize);
 		telemetry.addData("  Step size RPM", stepSize * (60.0 / 28));
