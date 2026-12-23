@@ -56,8 +56,12 @@ public class MainTeleOp extends OpMode {
 	double strafe;
 	double turn;
 	
-	
 	// Other variables
+	
+	Keybinds kyptensKeybinds = new Keybinds();
+	Keybinds laurensKeybinds = new Keybinds();
+	// TODO: Get Kypten's preferred button layout
+	boolean useKyptensKeys = true;
 	
 	double stepSize = 64;
 	double pollenShooterVelocity = 3157;
@@ -203,10 +207,6 @@ public class MainTeleOp extends OpMode {
 	}
 	
 	
-	/*=======================================WAIT FOR
-	START=======================================*/
-	
-	
 	@Override
 	public void start() {
 		if (RobotPose.updated) {
@@ -234,6 +234,24 @@ public class MainTeleOp extends OpMode {
 		}
 		
 		deltaTime.reset();
+		
+		// Config for gamepad1
+		if (gamepad2.bWasPressed()) {
+			isRedTeam = true;
+		}
+		if (gamepad2.xWasPressed()) {
+			isRedTeam = false;
+		}
+		if (gamepad2.leftStickButtonWasPressed()) {
+			useKyptensKeys = !useKyptensKeys;
+		}
+		telemetry.addData("Team (change with gamepad2:x/b): ", (isRedTeam)?
+			"Red" : "Blue");
+		telemetry.addLine((isFieldCentric)? "Field centric" : "Robot centric");
+		telemetry.addLine((useKyptensKeys)? "Kyptens's button layout" :
+			"Lauren's button Layout");
+		
+		
 		
 		pollenPID = new PIDFCoefficients(DriveConstants.pollen_kP,
 			DriveConstants.pollen_kI, DriveConstants.pollen_kD,
@@ -282,26 +300,31 @@ public class MainTeleOp extends OpMode {
 				, nectarPID.d, nectarPID.f);
 		}
 		
-		if (gamepad2.bWasPressed()) {
-			isRedTeam = true;
-		}
-		if (gamepad2.xWasPressed()) {
-			isRedTeam = false;
-		}
 		
-		if (gamepad1.right_trigger >= 0.2) {
+		if ((useKyptensKeys)?
+			kyptensKeybinds.keyClicked(Keybinds.Action.INTAKE_FIRE, gamepad1) :
+			laurensKeybinds.keyClicked(Keybinds.Action.INTAKE_FIRE, gamepad1)
+		) { // INTAKE_FIRE
 			intake.setPower(gamepad1.right_trigger);
 			sorter.setPower(1.0);
 			pollen_stoper.setPosition(STOPPER_OPEN);// Open
-		} else if (gamepad1.left_bumper) {
+		} else if ((useKyptensKeys)?
+				kyptensKeybinds.keyClicked(Keybinds.Action.INTAKE_ABORT,
+					gamepad1) :
+				laurensKeybinds.keyClicked(Keybinds.Action.INTAKE_ABORT,
+					gamepad1)
+		) { // INTAKE_ABORT
 			intake.setPower(-1.0);
 			sorter.setPower(-1.0);
 			pollen_stoper.setPosition(STOPPER_CLOSED);// Blocking
-		} else if (gamepad1.right_bumper) {
+		} else if ((useKyptensKeys)?
+			kyptensKeybinds.keyClicked(Keybinds.Action.INTAKE_PULL, gamepad1) :
+			laurensKeybinds.keyClicked(Keybinds.Action.INTAKE_PULL, gamepad1)
+		) { // INTAKE_PULL
 			intake.setPower(1.0);
 			sorter.setPower(1.0);
 			pollen_stoper.setPosition(STOPPER_CLOSED);// Blocking
-		} else {
+		} else { // STOP_INTAKE
 			if (intake.getPower() != 0.0 || sorter.getPower() != 0.0) {
 				intake.setPower(0.0);
 				sorter.setPower(0.0);
@@ -309,7 +332,10 @@ public class MainTeleOp extends OpMode {
 		}
 		
 		
-		if (gamepad1.a) {
+		if ((useKyptensKeys)?
+			kyptensKeybinds.keyClicked(Keybinds.Action.GOAL_POINT, gamepad1) :
+			laurensKeybinds.keyClicked(Keybinds.Action.GOAL_POINT, gamepad1)
+		) {
 			// Blue cells: (84,59) && (84,84)
 			// Red cells: (58,59) && (58,84)
 			Pose goalPose = new Pose((follower.pose().y() <= 72)? 84 : 56,
@@ -331,7 +357,10 @@ public class MainTeleOp extends OpMode {
       Math.toRadians(300) : Math.toRadians(60)));
     }*/
 		
-		if (gamepad1.yWasPressed()) {
+		if ((useKyptensKeys)?
+			kyptensKeybinds.keyClicked(Keybinds.Action.FLOWER_PUSH, gamepad1) :
+			laurensKeybinds.keyClicked(Keybinds.Action.FLOWER_PUSH, gamepad1)
+		) {
 			if (!pusher_out) {// If the pusher is in, put it out
 				//flower_pusher.setPosition(PUSHER_OUT);
 			} else {// If the pusher is out, bring it in
@@ -347,14 +376,23 @@ public class MainTeleOp extends OpMode {
     }*/
 		
 		// NOTE: Best launcher velocity is ~3000 RPM
-		if (gamepad1.dpadUpWasPressed()) {
+		if ((useKyptensKeys)?
+			kyptensKeybinds.keyClicked(Keybinds.Action.FLYWHEEL_TARGET_UP, gamepad1) :
+			laurensKeybinds.keyClicked(Keybinds.Action.FLYWHEEL_TARGET_UP, gamepad1)
+		) {
 			pollenShooterVelocity += stepSize;
 		}
-		if (gamepad1.dpadDownWasPressed()) {
+		if ((useKyptensKeys)?
+			kyptensKeybinds.keyClicked(Keybinds.Action.FLYWHEEL_TARGET_DOWN, gamepad1) :
+			laurensKeybinds.keyClicked(Keybinds.Action.FLYWHEEL_TARGET_DOWN, gamepad1)
+		) {
 			pollenShooterVelocity -= stepSize;
 		}
 
-    if (gamepad1.rightStickButtonWasPressed()) {
+    if ((useKyptensKeys)?
+		kyptensKeybinds.keyClicked(Keybinds.Action.SWITCH_MOVEMENT_ORIGIN, gamepad1) :
+		laurensKeybinds.keyClicked(Keybinds.Action.SWITCH_MOVEMENT_ORIGIN, gamepad1)
+	) {
       follower.localizer.reset();
       isFieldCentric = !isFieldCentric;
     }
@@ -453,9 +491,6 @@ public class MainTeleOp extends OpMode {
 			nectarShooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER));
 		packet.put("Step size", stepSize);
 		packet.put("Step size RPM", stepSize * (60.0 / 28));
-		telemetry.addData("Team (change with gamepad2:x/b): ", (isRedTeam)?
-			"Red" : "Blue");
-		telemetry.addLine((isFieldCentric)? "Field centric" : "Robot centric");
 		telemetry.addLine("Flywheel Speeds:");
 		telemetry.addData("  Step size", stepSize);
 		telemetry.addData("  Step size RPM", stepSize * (60.0 / 28));
