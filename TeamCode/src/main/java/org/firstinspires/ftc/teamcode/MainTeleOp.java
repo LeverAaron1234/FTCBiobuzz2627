@@ -302,24 +302,24 @@ public class MainTeleOp extends OpMode {
 		
 		
 		if ((useKyptensKeys)?
-			kyptensKeybinds.keyClicked(Keybinds.Action.INTAKE_FIRE, gamepad1) :
-			laurensKeybinds.keyClicked(Keybinds.Action.INTAKE_FIRE, gamepad1)
+			kyptensKeybinds.keyPressed(Keybinds.Action.INTAKE_FIRE, gamepad1) :
+			laurensKeybinds.keyPressed(Keybinds.Action.INTAKE_FIRE, gamepad1)
 		) { // INTAKE_FIRE
 			intake.setPower(gamepad1.right_trigger);
 			sorter.setPower(1.0);
 			pollen_stoper.setPosition(STOPPER_OPEN);// Open
 		} else if ((useKyptensKeys)?
-				kyptensKeybinds.keyClicked(Keybinds.Action.INTAKE_ABORT,
+				kyptensKeybinds.keyPressed(Keybinds.Action.INTAKE_ABORT,
 					gamepad1) :
-				laurensKeybinds.keyClicked(Keybinds.Action.INTAKE_ABORT,
+				laurensKeybinds.keyPressed(Keybinds.Action.INTAKE_ABORT,
 					gamepad1)
 		) { // INTAKE_ABORT
 			intake.setPower(-1.0);
 			sorter.setPower(-1.0);
 			pollen_stoper.setPosition(STOPPER_CLOSED);// Blocking
 		} else if ((useKyptensKeys)?
-			kyptensKeybinds.keyClicked(Keybinds.Action.INTAKE_PULL, gamepad1) :
-			laurensKeybinds.keyClicked(Keybinds.Action.INTAKE_PULL, gamepad1)
+			kyptensKeybinds.keyPressed(Keybinds.Action.INTAKE_PULL, gamepad1) :
+			laurensKeybinds.keyPressed(Keybinds.Action.INTAKE_PULL, gamepad1)
 		) { // INTAKE_PULL
 			intake.setPower(1.0);
 			sorter.setPower(1.0);
@@ -333,13 +333,13 @@ public class MainTeleOp extends OpMode {
 		
 		
 		if ((useKyptensKeys)?
-			kyptensKeybinds.keyClicked(Keybinds.Action.GOAL_POINT, gamepad1) :
-			laurensKeybinds.keyClicked(Keybinds.Action.GOAL_POINT, gamepad1)
+			kyptensKeybinds.keyPressed(Keybinds.Action.GOAL_POINT, gamepad1) :
+			laurensKeybinds.keyPressed(Keybinds.Action.GOAL_POINT, gamepad1)
 		) {
 			// Blue cells: (84,59) && (84,84)
 			// Red cells: (58,59) && (58,84)
-			Pose goalPose = new Pose((follower.pose().y() <= 72)? 84 : 56,
-				(isRedTeam)? 58 : 84);
+			Pose goalPose = new Pose((isRedTeam)? 56 : 84,
+				(follower.pose().y() <= 72)? 58 : 84);
 			
 			Pose currentPose = follower.pose();
 			
@@ -436,7 +436,7 @@ public class MainTeleOp extends OpMode {
 		 */
 		
 		
-		DrivePowers powers = ManualDrive.fieldCentric(driveVar, strafe, turn,
+		DrivePowers powers = ManualDrive.fieldCentric(-driveVar, -strafe, turn,
 			follower.pose().heading());
 		
 		// --- OUTPUT ---
@@ -510,6 +510,7 @@ public class MainTeleOp extends OpMode {
 			CodersToolbox.round(follower.localizer.pose().y(), 3));
 		telemetry.addData("  Heading",
 			CodersToolbox.round(follower.localizer.pose().heading(), 3));
+		telemetry.addData("Drift checker: ", gamepad1.right_stick_x);
 		telemetry.update();
 		
 		

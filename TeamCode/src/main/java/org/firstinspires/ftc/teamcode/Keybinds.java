@@ -37,6 +37,7 @@ public class Keybinds {
 	
 	public Keybinds() {
 		// Default keybinds
+		keybinds = new HashMap<Action, Button>();
 		keybinds.put(Action.GOAL_POINT, Button.A);
 		keybinds.put(Action.INTAKE_ABORT, Button.LEFT_BUMPER);
 		keybinds.put(Action.INTAKE_PULL, Button.RIGHT_BUMPER);
@@ -64,9 +65,9 @@ public class Keybinds {
 			case Y:
 				return gamepad.yWasPressed();
 			case LEFT_TRIGGER:
-				return gamepad.left_trigger >= 0.2;
+				return gamepad.left_trigger >= 0.2 && gamepad.leftTriggerWasPressed();
 			case RIGHT_TRIGGER:
-				return gamepad.right_trigger >= 0.2;
+				return gamepad.right_trigger >= 0.2 && gamepad.rightTriggerWasPressed();
 			case LEFT_BUMPER:
 				return gamepad.leftBumperWasPressed();
 			case RIGHT_BUMPER:
@@ -83,6 +84,43 @@ public class Keybinds {
 				return gamepad.dpadRightWasPressed();
 			case DPAD_DOWN:
 				return gamepad.dpadDownWasPressed();
+			default:
+				return false;
+		}
+	}
+	
+	public boolean keyPressed(Action key, Gamepad gamepad) {
+		Button val = keybinds.get(key);
+		
+		switch (val) {
+			case A:
+				return gamepad.a;
+			case B:
+				return gamepad.b;
+			case X:
+				return gamepad.x;
+			case Y:
+				return gamepad.y;
+			case LEFT_TRIGGER:
+				return gamepad.left_trigger >= 0.2;
+			case RIGHT_TRIGGER:
+				return gamepad.right_trigger >= 0.2;
+			case LEFT_BUMPER:
+				return gamepad.left_bumper;
+			case RIGHT_BUMPER:
+				return gamepad.right_bumper;
+			case LEFT_STICK:
+				return gamepad.left_stick_button;
+			case RIGHT_STICK:
+				return gamepad.right_stick_button;
+			case DPAD_UP:
+				return gamepad.dpad_up;
+			case DPAD_LEFT:
+				return gamepad.dpad_left;
+			case DPAD_RIGHT:
+				return gamepad.dpad_right;
+			case DPAD_DOWN:
+				return gamepad.dpad_down;
 			default:
 				return false;
 		}
