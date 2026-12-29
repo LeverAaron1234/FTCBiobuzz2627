@@ -232,35 +232,53 @@ public final class MainAuto extends OpMode {
 	private final Pose start = poseFactory.of(56, 10, 270);
 	private final Pose wallextrude = poseFactory.of(56, 15, 270);
 	private final Pose gardenpickupStart = poseFactory.of(56, 15, 270);
-	private final Pose gardenpickup = poseFactory.of(11, 10, -94);
+	private final Pose gardenpickup = poseFactory.of(11, 10, 255);
+	private final Pose gardenpickupControl1 = poseFactory.of(27.6384, 30.2379, 0);
 	private final Pose gardenfireStart = poseFactory.of(11, 10, -94);
-	private final Pose gardenfire = poseFactory.of(56, 15, 270);
+	private final Pose gardenfire = poseFactory.of(61, 130, -270);
+	private final Pose gardenfireControl1 = poseFactory.of(25.9238, 112.6924, 0);
+	private final Pose gardenfireControl2 = poseFactory.of(40.7957, 102.1135, 0);
+	private final Pose gardenparkerStart = poseFactory.of(61, 130, -270);
+	private final Pose gardenparker = poseFactory.of(11, 115, 180);
+	private final Pose gardenparkerControl1 = poseFactory.of(58.1859, 115.8764, 0);
 	
 	public Path wallextrude() {
 		return Paths.line(start, wallextrude).linear(start, wallextrude);
 	}
 	
 	public Path gardenpickup() {
-		return Paths.line(gardenpickupStart, gardenpickup).linear(gardenpickupStart, gardenpickup);
+		return Paths.curve(gardenpickupStart, gardenpickupControl1, gardenpickup).linear(gardenpickupStart, gardenpickup);
 	}
 	
 	public Path gardenfire() {
-		return Paths.line(gardenfireStart, gardenfire).linear(gardenfireStart,
-			gardenfire);
+		return Paths.curve(gardenfireStart, gardenfireControl1, gardenfireControl2, gardenfire).linear(gardenfireStart, gardenfire);
+	}
+	
+	public Path gardenparker() {
+		return Paths.curve(gardenparkerStart, gardenparkerControl1, gardenparker).linear(gardenparkerStart, gardenparker);
 	}
 	
 	public Command gardenSideDoAllAuto() {
 		return sequential(
 			init_fire(),
 			follow(follower, wallextrude()), // Get off the wall
+			waitMs(100),
 			fire(),// Shoot the balls
 			instant(()->{
 				intake.setPower(1.0);
 			}),
 			follow(follower, gardenpickup()), // Go to the garden
 			waitMs(500), // You are eating balls
+			instant(()->{
+				intake.setPower(0.0);
+			}),
 			follow(follower, gardenfire()), // Stop eating balls
-			fire() //Shoot the OTHER balls
+			instant(()->{
+				//Set a varible to 0 or 1(or other) based on if the goal is up on parkside(current side)
+			}),
+			fire(), //Shoot the OTHER balls, input of the varible we just set.
+			//TODO: Add a timer that will detect if there is x or less time left in auto and if so park
+			follow(follower, gardenparker()) // Park
 		);
 	}
 	
