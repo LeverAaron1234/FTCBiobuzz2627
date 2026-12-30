@@ -22,6 +22,7 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -58,6 +59,7 @@ public class MainTeleOp extends OpMode {
 	
 	double pointTurnX;
 	double pointTurnY;
+	final double pointTurnkP = 1.2; // TODO: Tune kP for pointTurn
 	
 	// Other variables
 	
@@ -433,14 +435,13 @@ public class MainTeleOp extends OpMode {
 		pointTurnY = gamepad1.right_stick_y;
 		
 		if (pointTurn) {
-			// TODO: add P controller for heading
-			double angle = Math.atan2(pointTurnY, pointTurnX);
+			double angle = Math.atan2(pointTurnY, pointTurnX) + ((isRedTeam)? Math.PI : 0.0);
 			double dist =
 				Math.abs(Math.sqrt(Math.pow(pointTurnX, 2) + Math.pow(pointTurnY, 2)));
 			double error = (dist > 0.2)? (angle - follower.pose().heading()) :
 				follower.pose().heading();
 			error = AngleUnit.normalizeRadians(error);
-			
+			turn = Range.clip(error * pointTurnkP, -1.0, 1.0);
 		} else {
 			turn = -gamepad1.right_stick_x;
 		}
