@@ -138,29 +138,18 @@ public final class MainAuto extends OpMode {
 	private final Pose gardenSideStart = poseFactory.of(56, 10, 270);
 	private final Pose gardenSideJump = poseFactory.of(56, 12, 270);
 	private final Pose gardenSideGardenPickupIn = poseFactory.of(10, 10, -100);
-	private final Pose gardenSideGardenPickupInControl1 =
-		poseFactory.of(41.7981, 29.3946, 0);
-	private final Pose gardenSideGardenPickupInControl2 =
-		poseFactory.of(38.2116, 13.887, 0);
-	private final Pose gardenSideGardenPickupInSegment1Start =
-		poseFactory.of(18, 25, 255);
-	private final Pose gardenSideGardenPickupInSegment1End = poseFactory.of(18
-		, 25, 255);
-	private final Pose gardenSideGardenPickupInSegment2Heading =
-		poseFactory.of(18, 25, 255);
-	private final Pose gardenSideGardenPickupout = poseFactory.of(55.9213,
-		12.6022, 270);
-	private final Pose gardenSideGardenPickupoutControl1 =
-		poseFactory.of(24.3253, 17.7272, 0);
-	private final Pose gardenSideGardenPickupoutControl2 =
-		poseFactory.of(49.5483, 15.2753, 0);
-	private final Pose gardenSideGardenPickupoutSegment1Start =
-		poseFactory.of(55.9213, 12.6022, 180);
-	private final Pose gardenSideGardenPickupoutSegment1End =
-		poseFactory.of(55.9213, 12.6022, 270);
+	private final Pose gardenSideGardenPickupInControl1 = poseFactory.of(41.7981, 29.3946, 0);
+	private final Pose gardenSideGardenPickupInControl2 = poseFactory.of(38.2116, 13.887, 0);
+	private final Pose gardenSideGardenPickupInSegment1Start = poseFactory.of(18, 25, 255);
+	private final Pose gardenSideGardenPickupInSegment1End = poseFactory.of(18, 25, 255);
+	private final Pose gardenSideGardenPickupInSegment2Heading = poseFactory.of(18, 25, 255);
+	private final Pose gardenSideGardenPickupout = poseFactory.of(55.9213, 12.6022, 270);
+	private final Pose gardenSideGardenPickupoutControl1 = poseFactory.of(24.3253, 17.7272, 0);
+	private final Pose gardenSideGardenPickupoutControl2 = poseFactory.of(49.5483, 15.2753, 0);
+	private final Pose gardenSideGardenPickupoutSegment1Start = poseFactory.of(55.9213, 12.6022, 180);
+	private final Pose gardenSideGardenPickupoutSegment1End = poseFactory.of(55.9213, 12.6022, 270);
 	private final Pose gardenSidePark = poseFactory.of(15, 94.8573, 0);
-	private final Pose gardenSideParkControl1 = poseFactory.of(26.8427,
-		41.9079, 0);
+	private final Pose gardenSideParkControl1 = poseFactory.of(26.8427, 41.9079, 0);
 	
 	public Command fire(float... wait) {
 		// that will allow the user to input a certain firing time
@@ -184,12 +173,6 @@ public final class MainAuto extends OpMode {
 			pollenShooter.setVelocity(3100.0 * (28.0 / 60));
 			pollenStopper.setPosition(1.0);
 		}).setDone(()->true).requiring(pollenShooter).requiring(pollenStopper);
-		
-		//        return instant(() -> {
-		//                pollenShooter.setVelocity(3100.0 * (28.0/60));
-		//                pollenStopper.setPosition(1.0);
-		//            }
-		//        ).requiring(pollenShooter);
 	}
 	
 	public Command stop_all() {

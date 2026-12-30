@@ -56,12 +56,15 @@ public class MainTeleOp extends OpMode {
 	double strafe;
 	double turn;
 	
+	double pointTurnX;
+	double pointTurnY;
+	
 	// Other variables
 	
 	Keybinds kyptensKeybinds = new Keybinds();
 	Keybinds laurensKeybinds = new Keybinds();
 	// TODO: Get Kypten's preferred button layout
-	boolean useKyptensKeys = true;
+	boolean useKyptensKeys = false;
 	
 	double stepSize = 64;
 	double pollenShooterVelocity = 3157;
@@ -73,8 +76,9 @@ public class MainTeleOp extends OpMode {
 	static final double PUSHER_OUT = 1.0;// Is it out?
 	boolean pusher_out = false;
 	
-	boolean isFieldCentric = false;
+	boolean isFieldCentric = true;
 	boolean isRedTeam = false;
+	boolean pointTurn = true;
 	
 	// --- Motors / Servos / Sensors ---
 	DcMotorEx intake;
@@ -339,7 +343,7 @@ public class MainTeleOp extends OpMode {
 			// Blue cells: (84,59) && (84,84)
 			// Red cells: (58,59) && (58,84)
 			Pose goalPose = new Pose((isRedTeam)? 56 : 84,
-				(follower.pose().y() <= 72)? 58 : 84);
+				(follower.pose().y() <= 72)? 64 : 78);
 			
 			Pose currentPose = follower.pose();
 			
@@ -424,7 +428,23 @@ public class MainTeleOp extends OpMode {
 		TelemetryPacket packet = new TelemetryPacket();
 		driveVar = -gamepad1.left_stick_y;
 		strafe = -gamepad1.left_stick_x;
-		turn = -gamepad1.right_stick_x;
+		
+		pointTurnX = gamepad1.right_stick_x;
+		pointTurnY = gamepad1.right_stick_y;
+		
+		if (pointTurn) {
+			// TODO: add P controller for heading
+			double angle = Math.atan2(pointTurnY, pointTurnX);
+			double dist =
+				Math.abs(Math.sqrt(Math.pow(pointTurnX, 2) + Math.pow(pointTurnY, 2)));
+			double error = (dist > 0.2)? (angle - follower.pose().heading()) :
+				follower.pose().heading();
+			error = AngleUnit.normalizeRadians(error);
+			
+		} else {
+			turn = -gamepad1.right_stick_x;
+		}
+		
 		
 		follower.update();
 		Scheduler.execute();
