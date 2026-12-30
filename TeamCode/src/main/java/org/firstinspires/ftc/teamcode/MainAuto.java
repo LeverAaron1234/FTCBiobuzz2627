@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
-
+import java.util.concurrent.ThreadLocalRandom;//Comment out if uneeded
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.api.Paths.path;
@@ -93,7 +93,8 @@ public final class MainAuto extends OpMode {
 		GardenSide("Upon the starboard flank, nigh unto the pleasant garden. Presumed to labor alongside an automaton executing ParkSide."),
 		ParkSide("Upon the larboard flank, nigh unto the chariot-yard. Presumed to labor alongside an automaton executing GardenSide."),
 		GardenSideDoAll("Akin in genesis to GardenSide, fashioned for an ally whose sole cunning is to rest within the yard."),
-		Test("Hark, a trial! One, two, and thrice...");
+		Test("Hark, a trial! One, two, and thrice..."),
+		Random("Don't run this one");///Chooses a random one of the 3 autos above
 		private final String desc;
 		private Pose start;
 		private Command cmd;
@@ -334,6 +335,7 @@ public final class MainAuto extends OpMode {
 		/// path);
 		/// 3. Add a line here. Template: starts.add(newStart);paths.add(
 		/// newPath);
+		int rando = ThreadLocalRandom.current().nextInt(1, 4);
 		ArrayList<Pose> starts = new ArrayList<>();
 		ArrayList<Command> paths = new ArrayList<>();
 		starts.add(gardenSideStart);
@@ -342,6 +344,8 @@ public final class MainAuto extends OpMode {
 		paths.add(parkSideAuto());
 		starts.add(gardenSideStart);
 		paths.add(gardenSideDoAllAuto());
+		starts.add((rando == 0) ? gardenSideStart : (rando == 1) ? parkSideStart : gardenSideStart);
+		paths.add((rando == 0) ? gardenSideAuto() : (rando == 1) ? parkSideAuto() : gardenSideDoAllAuto());
 		//starts.add(gardenSideDoAllStart);paths.add(gardenSideDoAll());
 		//starts.add(poseFactory.of(0,0,0));paths.add(path(line(poseFactory.of
 		// (0,0,0), poseFactory.of(0,10,0)).linear(poseFactory.of(0,0,0),
